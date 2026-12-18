@@ -1336,7 +1336,7 @@ class InfoDialog(QDialog):
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("ICSee Desktop Viewer - Câmera ao Vivo")
+        self.setWindowTitle("ICYoosee Viewer")
 
         self.config = self.load_config()
         set_language(self.config.get("lang", "pt"))
@@ -1469,9 +1469,206 @@ class MainWindow(QMainWindow):
         except Exception as e:
             print(f"Error saving config: {e}")
 
+    def open_general_settings_dialog(self):
+        dlg = QDialog(self)
+        dlg.setWindowTitle("Configurações Gerais - ICYoosee Viewer")
+        dlg.setMinimumWidth(360)
+        dlg.setStyleSheet("""
+            QDialog { background-color: #0f172a; color: #f8fafc; }
+            QLabel { color: #f8fafc; font-size: 13px; }
+            QCheckBox { color: #f8fafc; font-size: 13px; spacing: 8px; }
+            QPushButton {
+                background-color: #0284c7; color: white; border: none;
+                border-radius: 5px; padding: 6px 16px; font-weight: bold;
+            }
+            QPushButton:hover { background-color: #0369a1; }
+        """)
+        layout = QVBoxLayout(dlg)
+        layout.setSpacing(14)
+        layout.setContentsMargins(18, 18, 18, 18)
+
+        lbl_title = QLabel("⚙️ Configurações Gerais do Aplicativo")
+        lbl_title.setStyleSheet("font-size: 15px; font-weight: bold; color: #38bdf8;")
+        layout.addWidget(lbl_title)
+
+        chk_win = QCheckBox("Iniciar com o Windows")
+        chk_win.setChecked(self.config.get("start_with_windows", False))
+        def _on_win_toggled(checked):
+            self.config["start_with_windows"] = checked
+            if hasattr(self, "chk_autostart"):
+                self.chk_autostart.setChecked(checked)
+            self.save_config()
+        chk_win.toggled.connect(_on_win_toggled)
+        layout.addWidget(chk_win)
+
+        chk_min = QCheckBox("Iniciar Minimizado")
+        chk_min.setChecked(self.config.get("start_minimized", False))
+        def _on_min_toggled(checked):
+            self.config["start_minimized"] = checked
+            if hasattr(self, "chk_start_minimized"):
+                self.chk_start_minimized.setChecked(checked)
+            self.save_config()
+        chk_min.toggled.connect(_on_min_toggled)
+        layout.addWidget(chk_min)
+
+        lang_row = QHBoxLayout()
+        lang_row.addWidget(QLabel("🌐 Idioma:"))
+        combo_lang_gen = QComboBox()
+        if hasattr(self, "combo_lang"):
+            for i in range(self.combo_lang.count()):
+                combo_lang_gen.addItem(self.combo_lang.itemText(i), self.combo_lang.itemData(i))
+            combo_lang_gen.setCurrentIndex(self.combo_lang.currentIndex())
+        def _on_lang_changed(idx):
+            code = combo_lang_gen.itemData(idx)
+            if code:
+                self.config["lang"] = code
+                if hasattr(self, "combo_lang"):
+                    self.combo_lang.blockSignals(True)
+                    self.combo_lang.setCurrentIndex(idx)
+                    self.combo_lang.blockSignals(False)
+                self.on_language_changed(idx)
+                self.save_config()
+        combo_lang_gen.currentIndexChanged.connect(_on_lang_changed)
+        lang_row.addWidget(combo_lang_gen)
+        layout.addLayout(lang_row)
+
+        def _open_tips_modal():
+            tips_dlg = QDialog(dlg)
+            tips_dlg.setWindowTitle("🎮 Guia Rápido de Controles e Atalhos - ICYoosee Viewer")
+            tips_dlg.setMinimumWidth(820)
+            tips_dlg.setStyleSheet("""
+                QDialog { background-color: #0f172a; color: #f8fafc; }
+                QFrame#tipCard { background-color: #162032; border: 1px solid #334155; border-radius: 8px; padding: 12px; }
+                QLabel { color: #e2e8f0; font-size: 12px; }
+                QPushButton { background-color: #0284c7; color: white; border: none; border-radius: 5px; padding: 7px 18px; font-weight: bold; }
+                QPushButton:hover { background-color: #0369a1; }
+            """)
+            tl = QVBoxLayout(tips_dlg)
+            tl.setSpacing(12)
+            tl.setContentsMargins(18, 18, 18, 18)
+
+            hdr = QLabel("🎮 Guia Rápido de Controles e Atalhos")
+            hdr.setStyleSheet("font-size: 16px; font-weight: bold; color: #38bdf8;")
+            tl.addWidget(hdr)
+
+            cols = QHBoxLayout()
+            cols.setSpacing(14)
+
+            left_card = QFrame()
+            left_card.setObjectName("tipCard")
+            ll = QVBoxLayout(left_card)
+            lbl_pad_hdr = QLabel("🎮 Controles DualSense (PS5/PS4) e Xbox")
+            lbl_pad_hdr.setStyleSheet("font-size: 13px; font-weight: bold; color: #38bdf8;")
+            ll.addWidget(lbl_pad_hdr)
+            lbl_pad = QLabel(
+                "🕹️ <b>Analógico / D-Pad:</b> Girar câmera (velocidade analógica)<br>"
+                "⏸️ <b>Círculo (◯) / B:</b> Pausar / Retomar Câmera<br>"
+                "🔍 <b>Gatilho L2 / LT:</b> Ampliar / Restaurar Câmera Superior (ICSee)<br>"
+                "🔍 <b>Gatilho R2 / RT:</b> Ampliar / Restaurar Câmera Inferior (ICSee)<br>"
+                "📸 <b>Triângulo (△) / Y:</b> Captura instantânea (pasta Imagens)<br>"
+                "📐 <b>Quadrado (□) / X:</b> Alternar Normal ↔ Lado a Lado<br>"
+                "⚡ <b>Botão L1 / LB:</b> Ativar modo SD Fluido<br>"
+                "🌟 <b>Botão R1 / RB:</b> Ativar modo Ultra HD"
+            )
+            lbl_pad.setWordWrap(True)
+            ll.addWidget(lbl_pad)
+            cols.addWidget(left_card, 1)
+
+            right_card = QFrame()
+            right_card.setObjectName("tipCard")
+            rl = QVBoxLayout(right_card)
+            lbl_kb_hdr = QLabel("⌨️ Teclado e Mouse")
+            lbl_kb_hdr.setStyleSheet("font-size: 13px; font-weight: bold; color: #38bdf8;")
+            rl.addWidget(lbl_kb_hdr)
+            lbl_kb = QLabel(
+                "🖱️ <b>Dois cliques no vídeo:</b> Tela cheia / Ampliar lente<br>"
+                "🔍 <b>Ctrl + Scroll do Mouse:</b> Zoom digital suave (arraste para mover)<br>"
+                "⬆️⬇️⬅️➡️ <b>Setas do Teclado:</b> Girar câmera PTZ<br>"
+                "⏸️ <b>Barra de Espaço:</b> Pausar / Retomar Câmera<br>"
+                "📸 <b>Tecla S:</b> Captura instantânea em 1 clique<br>"
+                "🎥 <b>Tecla R:</b> Iniciar / Parar gravação de vídeo MP4<br>"
+                "📌 <b>Tecla T:</b> Fixar janela sempre no topo<br>"
+                "🖥️ <b>Tecla F11:</b> Alternar modo Tela Cheia"
+            )
+            lbl_kb.setWordWrap(True)
+            rl.addWidget(lbl_kb)
+            cols.addWidget(right_card, 1)
+
+            tl.addLayout(cols)
+
+            btn_ok = QPushButton("✕ Fechar")
+            btn_ok.clicked.connect(tips_dlg.accept)
+            tl.addWidget(btn_ok, alignment=Qt.AlignmentFlag.AlignRight)
+            tips_dlg.exec()
+
+        btn_tips_gen = QPushButton("🎮 Dicas e Atalhos")
+        btn_tips_gen.setStyleSheet("background-color: #334155; color: #f8fafc;")
+        btn_tips_gen.clicked.connect(_open_tips_modal)
+        layout.addWidget(btn_tips_gen, alignment=Qt.AlignmentFlag.AlignLeft)
+
+        dlg.exec()
+
+    def toggle_recordings_panel(self, checked: bool):
+        if not hasattr(self, "sd_panel"):
+            from sd_playback_panel import SDPlaybackPanel
+            self.sd_panel = SDPlaybackPanel(self, prefix_filter="ICSee")
+            self.sd_panel.frame_ready.connect(self._on_sd_frame)
+            self.sd_panel.playback_stopped.connect(self._on_sd_stopped)
+            self.video_widget.parentWidget().layout().insertWidget(0, self.sd_panel)
+        self.sd_panel.setVisible(checked)
+        if checked:
+            self.sd_panel.refresh_list()
+        else:
+            self.sd_panel.stop_playback(emit_signal=False)
+
+    def _on_sd_frame(self, q_img: QImage, w: int, h: int):
+        self.is_sd_playing = True
+        pixmap = QPixmap.fromImage(q_img)
+        self.video_widget.update_frame(pixmap, 20.0, w, h)
+
+    def _on_sd_stopped(self):
+        self.is_sd_playing = False
+        self.video_widget.show_toast("▶ Voltando ao Ao Vivo", 1500)
+
     def init_ui(self):
+        from PyQt6.QtWidgets import QTabWidget
+        from pathlib import Path
+        from yoosee_panel import YooseePanel
+
+        self.tabs = QTabWidget()
+        self.tabs.setStyleSheet("""
+            QTabWidget::pane { border: none; background-color: #0f172a; }
+            QTabBar::tab {
+                background-color: #1e293b; color: #94a3b8;
+                padding: 8px 20px; font-weight: bold; font-size: 13px;
+                border-top-left-radius: 6px; border-top-right-radius: 6px;
+                margin-right: 2px;
+            }
+            QTabBar::tab:selected { background-color: #0284c7; color: #ffffff; }
+            QTabBar::tab:hover:!selected { background-color: #334155; }
+        """)
+        self.setCentralWidget(self.tabs)
+
         main_widget = QWidget()
-        self.setCentralWidget(main_widget)
+        self.tabs.addTab(main_widget, "📹 ICSee")
+
+        self.yoosee_panel = YooseePanel(Path(self.base_dir) if hasattr(self, 'base_dir') else Path(__file__).resolve().parent)
+        self.tabs.addTab(self.yoosee_panel, "📷 Yoosee")
+
+        self.btn_general_settings = QPushButton("⚙️ Geral")
+        self.btn_general_settings.setStyleSheet("""
+            QPushButton {
+                background-color: #1e293b; color: #f8fafc;
+                border: 1px solid #334155; border-radius: 5px;
+                padding: 4px 12px; font-weight: bold; font-size: 12px;
+                margin: 2px 6px;
+            }
+            QPushButton:hover { background-color: #334155; border-color: #38bdf8; }
+        """)
+        self.btn_general_settings.setToolTip("Configurações Gerais (Iniciar com Windows, Minimizado, Idioma)")
+        self.btn_general_settings.clicked.connect(self.open_general_settings_dialog)
+        self.tabs.setCornerWidget(self.btn_general_settings, Qt.Corner.TopRightCorner)
+
         main_layout = QVBoxLayout(main_widget)
         main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.setSpacing(0)
@@ -1517,6 +1714,13 @@ class MainWindow(QMainWindow):
         l_layout = QHBoxLayout(layout_box)
         l_layout.setContentsMargins(2, 2, 2, 2)
         l_layout.setSpacing(2)
+
+        self.btn_recordings = QPushButton("💾 Gravações")
+        self.btn_recordings.setCheckable(True)
+        self.btn_recordings.setStyleSheet("QPushButton:checked { background-color: #0284c7; color: #ffffff; border: 1px solid #38bdf8; }")
+        self.btn_recordings.setToolTip("Acessar Gravações (Pasta Vídeos) com avanço 1x / 2x / 5x")
+        self.btn_recordings.toggled.connect(self.toggle_recordings_panel)
+        top_layout.addWidget(self.btn_recordings)
 
         self.btn_layout_vert = QPushButton("⯀ Normal")
         self.btn_layout_vert.setCheckable(True)
@@ -1580,10 +1784,29 @@ class MainWindow(QMainWindow):
         self.btn_snapshot.clicked.connect(self.take_snapshot)
         top_layout.addWidget(self.btn_snapshot)
 
-        # Control Tips button
+        toggle_blue_style = "QPushButton:checked { background-color: #0284c7; color: #ffffff; border: 1px solid #38bdf8; }"
+
+        self.btn_icsee_180 = QPushButton("🔄 180°")
+        self.btn_icsee_180.setCheckable(True)
+        self.btn_icsee_180.setStyleSheet(toggle_blue_style)
+        self.btn_icsee_180.setChecked(self.config.get("invert_180", False))
+        self.btn_icsee_180.setToolTip("Inverter Imagem 180° (Cabeça para baixo)")
+        self.btn_icsee_180.toggled.connect(lambda c: (self.config.update({"invert_180": c}), self.save_config()))
+        top_layout.addWidget(self.btn_icsee_180)
+
+        self.btn_icsee_ptz_inv = QPushButton("⇄ PTZ")
+        self.btn_icsee_ptz_inv.setCheckable(True)
+        self.btn_icsee_ptz_inv.setStyleSheet(toggle_blue_style)
+        self.btn_icsee_ptz_inv.setChecked(self.config.get("invert_x", True))
+        self.btn_icsee_ptz_inv.setToolTip("Inverter Direções PTZ (Setas)")
+        self.btn_icsee_ptz_inv.toggled.connect(lambda c: self.chk_invert_x.setChecked(c) if hasattr(self, "chk_invert_x") else None)
+        top_layout.addWidget(self.btn_icsee_ptz_inv)
+
+        # Control Tips button (hidden from top bar; moved to General Settings)
         self.btn_tips = QPushButton("🎮 Dicas")
         self.btn_tips.setToolTip("Guia Rápido de Controles e Atalhos:\nExibe os botões do controle DualSense/Xbox e atalhos do teclado.")
         self.btn_tips.clicked.connect(self.toggle_tips_panel)
+        self.btn_tips.setVisible(False)
         top_layout.addWidget(self.btn_tips)
 
         # Settings button
@@ -1694,6 +1917,14 @@ class MainWindow(QMainWindow):
         self.combo_lang.setCurrentIndex(idx)
         self.combo_lang.currentIndexChanged.connect(self.on_language_changed)
         row2.addWidget(self.combo_lang)
+
+        # Moved to Top Bar
+        self.lbl_pref.setVisible(False)
+        self.chk_invert_x.setVisible(False)
+        self.chk_autostart.setVisible(False)
+        self.chk_start_minimized.setVisible(False)
+        self.lbl_lang_setting.setVisible(False)
+        self.combo_lang.setVisible(False)
 
         row2.addStretch()
 
@@ -1974,6 +2205,7 @@ class MainWindow(QMainWindow):
         self.chk_shutdown_after_rec = QCheckBox(tr("rec_chk_shutdown", "Desligar PC ao concluir"))
         self.chk_shutdown_after_rec.setToolTip("Desligar o Computador ao Concluir:\nQuando a gravação com tempo programado terminar (ex: 30m, 1h, 10h), o computador será desligado automaticamente.")
         rec_layout.addWidget(self.chk_shutdown_after_rec)
+        self.chk_shutdown_after_rec.setVisible(False)
 
         self.lbl_rec_status = QLabel(tr("rec_status_saved", "📁 Salva na pasta Vídeos"))
         self.lbl_rec_status.setStyleSheet("color: #94a3b8; font-size: 11px;")
@@ -2434,7 +2666,7 @@ class MainWindow(QMainWindow):
         self.combo_rec_duration.addItem(f"4 {hs_str}", 240 * 60)
         self.combo_rec_duration.addItem(f"6 {hs_str}", 360 * 60)
         self.combo_rec_duration.addItem(f"8 {hs_str}", 480 * 60)
-        self.combo_rec_duration.addItem(f"10 {hs_str} ({tr('rec_chk_shutdown', 'Desligar PC')})", 600 * 60)
+        self.combo_rec_duration.addItem(f"10 {hs_str}", 600 * 60)
         self.combo_rec_duration.addItem(f"12 {hs_str}", 720 * 60)
         self.combo_rec_duration.addItem(f"24 {hs_str}", 1440 * 60)
         
@@ -2667,8 +2899,11 @@ class MainWindow(QMainWindow):
 
     def on_frame_ready(self, q_img: QImage, w: int, h: int, raw_frame: Optional[np.ndarray] = None):
         self.last_frame_time = time.time()
-        if self.is_camera_paused:
+        if self.is_camera_paused or getattr(self, "is_sd_playing", False):
             return
+
+        if (hasattr(self, "btn_icsee_180") and self.btn_icsee_180.isChecked()) or self.config.get("invert_180", False):
+            q_img = q_img.mirrored(True, True)
 
         pixmap = QPixmap.fromImage(q_img)
         self.current_w = w
@@ -3063,7 +3298,7 @@ class MainWindow(QMainWindow):
 
     def _check_stream_health(self):
         """Auto-recovers video stream if frames stop arriving while not paused."""
-        if self.is_camera_paused:
+        if self.is_camera_paused or getattr(self, "is_sd_playing", False):
             return
         if not self.worker or not self.worker.isRunning():
             return

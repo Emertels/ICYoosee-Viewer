@@ -1,24 +1,54 @@
-# 📷 ICSee Desktop Viewer
+# 📷 ICYoosee Viewer (v2.0.0)
 
 <p align="center">
-  <b>🇧🇷 Português</b> | <a href="README.en.md">🇺🇸 English</a>
+ <b>🇧🇷 Português</b> | <a href="README.en.md">🇺🇸 English</a>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v1.1.0-blue.svg)](https://github.com/Emertels/ICSee-Desktop-Viewer/releases)
+[![Release](https://img.shields.io/badge/Release-v2.0.0-blue.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
+[![Android APK](https://img.shields.io/badge/Android-ICYoosee__Viewer__v2.0.0.apk-3DDC84.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![GUI Framework](https://img.shields.io/badge/GUI-PyQt6-green.svg)](https://riverbankcomputing.com/software/pyqt/)
-[![Streaming](https://img.shields.io/badge/Streaming-OpenCV%20%2F%20RTSP-orange.svg)](https://opencv.org/)
+[![Streaming](https://img.shields.io/badge/Streaming-PyAV%20%2F%20LibVLC%20%2F%20RTSP-orange.svg)](https://opencv.org/)
 [![Recording](https://img.shields.io/badge/Recording-Universal%20MP4-red.svg)](https://en.wikipedia.org/wiki/MP4_file_format)
 [![Gamepad Support](https://img.shields.io/badge/Gamepad-DualSense%20%7C%20Xbox-purple.svg)](https://github.com/pygame-community/pygame-ce)
 [![i18n](https://img.shields.io/badge/i18n-10%20Idiomas-success.svg)](#-suporte-a-10-idiomas-nativos)
-[![Portable Build](https://img.shields.io/badge/Build-Portable%20EXE-blueviolet.svg)](https://github.com/Emertels/ICSee-Desktop-Viewer/releases)
+[![Build](https://img.shields.io/badge/Build-EXE%20%2B%20APK-blueviolet.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
 [![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
-[![OS](https://img.shields.io/badge/OS-Windows%2010%20%2F%2011-0078D6.svg)](https://www.microsoft.com/windows)
+[![OS](https://img.shields.io/badge/OS-Windows%2010%2F11%20%7C%20Android-0078D6.svg)](https://www.microsoft.com/windows)
 
-Um aplicativo desktop moderno, ultraleve, portátil e de alto desempenho para Windows, projetado para visualizar, gravar e controlar câmeras de segurança **ICSee / Xiongmai (XM535 / dual lens / lentes duplas)** e câmeras **ONVIF** em tempo real, **sem precisar de navegador** e sem depender de plugins obsoletos.
+> **📢 Mudança de Nome (v2.0.0):** O projeto **ICSee Desktop Viewer** agora se chama **ICYoosee Viewer**! A partir da versão **2.0.0**, o aplicativo foi unificado para suportar câmeras **ICSee / Xiongmai** e **Yoosee / ONVIF** em uma única interface, disponível tanto para **Windows (`ICYoosee Viewer.exe`)** quanto para **Android (`ICYoosee Viewer.apk`)**.
+
+Um aplicativo moderno, ultraleve e de alto desempenho para **Windows** e **Android**, projetado para visualizar, gravar e controlar câmeras de segurança **ICSee / Xiongmai (XM535 / lentes duplas)** e câmeras **Yoosee / ONVIF** em tempo real, **sem precisar de navegador** e sem depender de plugins obsoletos.
+
+---
+
+## 🚀 Novidades da Versão 2.0.0 (Changelog Completo)
+
+*(Inclui todas as melhorias da antiga v1.1.0 + a grande unificação v2.0.0)*
+
+### 🔥 Novidades v2.0.0 (PC + Android)
+- **Unificação ICSee + Yoosee (`ICYoosee Viewer`):**
+  - **Windows (`ICYoosee Viewer.exe`):** Nova interface unificada em abas (`📹 ICSee` como principal + `📷 Yoosee`), mantendo 100% dos recursos originais do ICSee intactos.
+  - **Android (`ICYoosee_Viewer_v2.0.0.apk`):** Aplicativo totalmente reformulado em Jetpack Compose com **LibVLC** (decodificação H.264/H.265 por hardware), totalmente pareado com a versão de PC: abas **`📹 ICSee`** (esquerda/principal) e **`📷 Yoosee`** (direita), **busca automática de câmeras no Wi-Fi (WS-Discovery + porta 554)**, **configurações persistentes (`SharedPreferences`) sem credenciais fixas no código**, **controle PTZ com fila sequencial (segurar para girar / toque rápido / slider de velocidade)**, **autenticação WS-Security Digest ONVIF**, **zoom por pinça (1x–4x)**, **rotação `180°` e inversão `⇄ PTZ`**, **áudio**, **pausa/retomar**, **tela cheia paisagem** e **reiniciar câmera com confirmação**. *(A versão inicial `ICYoosee_Viewer_v1.0.0_BETA.apk` permanece preservada na release `v1.0.0`).*
+  - **Segurança & Confiabilidade (v2.0.0):** Remoção de credenciais fixas no código-fonte Android, `allowBackup="false"`, `.gitignore` atualizado para ignorar `config_yoosee.json` e `Capturas/`, confirmação antes de reiniciar câmera, seekbar + botão `📂 Abrir Pasta` no painel **`💾 Gravações`**, e remoção de métodos duplicados no `yoosee_panel.py`.
+- **Suporte Completo à Câmera Yoosee:**
+  - Transmissão RTSP de baixíssima latência via **PyAV (UDP)** no PC e **LibVLC (TCP)** no Android.
+  - **Controle PTZ ONVIF (Porta 5000):** Segure os botões direcionais para girar continuamente ou dê toques rápidos; no Android, pulso calibrado de 650 ms.
+  - **Inversão de Imagem 180° e Direções PTZ (`🔄 180°` / `⇄ PTZ`):** Disponíveis na barra superior para ambas as câmeras (**ICSee** e **Yoosee**).
+  - **Painel de Gravações (`💾 Gravações`):** Visualizador integrado no lado esquerdo do vídeo, filtrado por câmera (**ICSee** / **Yoosee**), para assistir às gravações `.mp4` salvas localmente na pasta **`Vídeos`** em **`1x`**, **`2x`** e **`⏩ 5x`** sem piscamento. *(Nota: câmeras ICSee `XM535` não expõem o cartão microSD físico via ONVIF `Recording` ou DVRIP `34567` na rede local — o acesso ao cartão físico é exclusivo do app oficial ICSee ou via leitor de cartão).*
+  - **Configurações Gerais (`⚙️ Geral`):** Menu separado no canto superior direito com alteração automática e instantânea de **Idioma**, **Iniciar com o Windows**, **Iniciar Minimizado** e **🎮 Dicas e Atalhos** em janela sobreposta.
+  - **Zoom Digital (`Ctrl + Scroll`), Tela Cheia (2 cliques / `F11`), `📌 Fixar` (Sempre no Topo), `🔊 Ouvir Áudio` (Yoosee) e Captura de Foto (`📸 Foto`).**
+
+### ✨ Melhorias Incorporadas (da v1.1.0)
+- **Novo Diálogo Escuro de Limpeza de Dados e Cache (`Limpar Dados / Cache`):**
+  - Diálogo modal escuro, moderno, proporcional e com contraste perfeito.
+  - Tradução completa dos botões de ação (**Sim / Não**) e mensagens informativas claras em todos os 10 idiomas suportados.
+- **Suporte Internacional Completo (10 Idiomas):**
+  - Português (PT-BR), Inglês (EN), Espanhol (ES), Francês (FR), Alemão (DE), Italiano (IT), Japonês (JA), Mandarim (ZH), Russo (RU) e Coreano (KO).
+- **Estabilidade no Fluxo e Reconexão:** Tratamento aprimorado de erros de stream e status em tempo real.
 
 <p align="center">
-  <img src="assets/icsee_desktop_viewer_preview_censored.png" alt="Interface Principal do ICSee Desktop Viewer com Modo Lado a Lado e Guia de Dicas e Atalhos" width="95%">
+ <img src="assets/icsee_desktop_viewer_preview_censored.png" alt="Interface Principal do ICYoosee Viewer com Modo Lado a Lado e Guia de Dicas e Atalhos" width="95%">
 </p>
 
 ---
@@ -28,38 +58,38 @@ Um aplicativo desktop moderno, ultraleve, portátil e de alto desempenho para Wi
 - **🔍 Auto-Descoberta Inteligente (WS-Discovery):** Varredura automática via protocolo **ONVIF WS-Discovery** e varredura de sub-rede local para detecção instantânea das câmeras na rede local com nome completo sem cortes.
 - **⚡ Transmissão de Baixíssima Latência:** Decodificação direta via **RTSP/FFmpeg** com alternância a quente (*hot-swap*) instantânea entre os fluxos **SD Fluido (640x720)** e **HD Ultra (2304x2592)**.
 - **🔊 Áudio Bidirecional Completo (Intercomunicador 2-Way):**
-  - **🔊 Ouvir Áudio:** Clique para escutar o áudio captado pelo microfone da câmera em tempo real através dos alto-falantes/fones do seu computador.
-  - **🎙️ Falar na Câmera (Comunicação Contínua com 1 Clique):** Clique uma vez para ativar a transmissão contínua do seu microfone do PC diretamente para o alto-falante externo da câmera (com ganho digital 3.5x e soft limiting para alta clareza ao ar livre), e clique novamente para desativar. Não requer ficar segurando o botão.
+ - **🔊 Ouvir Áudio:** Clique para escutar o áudio captado pelo microfone da câmera em tempo real através dos alto-falantes/fones do seu computador.
+ - **🎙️ Falar na Câmera (Comunicação Contínua com 1 Clique):** Clique uma vez para ativar a transmissão contínua do seu microfone do PC diretamente para o alto-falante externo da câmera (com ganho digital 3.5x e soft limiting para alta clareza ao ar livre), e clique novamente para desativar. Não requer ficar segurando o botão.
 - **🔎 Zoom Digital com `Ctrl` + Roda do Mouse:**
-  - Aumente o zoom até **5.0x** suavemente em qualquer área do vídeo usando `Ctrl` + Scroll do mouse.
-  - Navegue e arraste livremente com o botão esquerdo do mouse para inspecionar detalhes.
-  - Dois cliques restauram a visão panorâmica total (1.0x).
+ - Aumente o zoom até **5.0x** suavemente em qualquer área do vídeo usando `Ctrl` + Scroll do mouse.
+ - Navegue e arraste livremente com o botão esquerdo do mouse para inspecionar detalhes.
+ - Dois cliques restauram a visão panorâmica total (1.0x).
 - **📐 Visualização Inteligente de Lente Dupla (Dual-Lens):**
-  - **Modo Normal (Vertical):** Lente superior (PTZ móvel) sobre a lente inferior (fixa/panorâmica).
-  - **Modo Lado a Lado (Horizontal):** Ambas as lentes dispostas lado a lado em proporção panorâmica uniforme.
-  - **2 Cliques no Mouse / Gatilhos L2 e R2:** Expanda individualmente a lente superior ou inferior para tela inteira com 2 cliques rápidos ou pelos gatilhos do controle.
+ - **Modo Normal (Vertical):** Lente superior (PTZ móvel) sobre a lente inferior (fixa/panorâmica).
+ - **Modo Lado a Lado (Horizontal):** Ambas as lentes dispostas lado a lado em proporção panorâmica uniforme.
+ - **2 Cliques no Mouse / Gatilhos L2 e R2:** Expanda individualmente a lente superior ou inferior para tela inteira com 2 cliques rápidos ou pelos gatilhos do controle.
 - **⏸️ Pausar e Retomar Vídeo Instantaneamente:** Botão central no D-Pad (`⏸` / `▶`) ou tecla `Espaço` com overlay visual elegante.
 - **🎥 Gravação de Vídeo Universal MP4 com Desligamento Automático do PC:**
-  - Grava diretamente na pasta **Vídeos (`Videos`)** do usuário com zero sobrecarga de CPU.
-  - Seletor de duração: **Ininterrupto (Sem limite)**, **15 min**, **30 min**, **1h**, **2h**, **4h**, **6h**, **8h**, **10h**, **12h** e **24h**.
-  - **Opção Desligar PC ao finalizar:** Desliga automaticamente o computador com aviso de segurança de 60s ao término de gravações programadas.
+ - Grava diretamente na pasta **Vídeos (`Videos`)** do usuário com zero sobrecarga de CPU.
+ - Seletor de duração: **Ininterrupto (Sem limite)**, **15 min**, **30 min**, **1h**, **2h**, **4h**, **6h**, **8h**, **10h**, **12h** e **24h**.
+ - **Opção Desligar PC ao finalizar:** Desliga automaticamente o computador com aviso de segurança de 60s ao término de gravações programadas.
 - **🤖 Modo Automático (Rastreamento Humano Inteligente - Human Tracking):**
-  - Acionamento assíncrono via protocolo de alta velocidade Sofia NetSDK para rastrear pessoas detectadas automaticamente no campo visual.
+ - Acionamento assíncrono via protocolo de alta velocidade Sofia NetSDK para rastrear pessoas detectadas automaticamente no campo visual.
 - **💡 Iluminação & Holofotes Noturnos:**
-  - **🌙 Modo Noturno:** Visão noturna padrão por infravermelho (preto e branco) com holofotes desligados.
-  - **💡 Modo Iluminado:** Acende os LEDs de luz branca da câmera para iluminar o ambiente e filmar em cores plenas no escuro.
+ - **🌙 Modo Noturno:** Visão noturna padrão por infravermelho (preto e branco) com holofotes desligados.
+ - **💡 Modo Iluminado:** Acende os LEDs de luz branca da câmera para iluminar o ambiente e filmar em cores plenas no escuro.
 - **🔄 Reiniciar Hardware Remotamente:** Botão para reiniciar o hardware da câmera remotamente via rede com reconexão automática após o reboot.
 - **🎮 Suporte Nativo Total a Controles de Videogame (Gamepad):**
-  - Suporte completo e plug-and-play para controles **Sony PlayStation DualSense (PS5) / DualShock 4 (PS4)** e controles **Microsoft Xbox (Xbox Series X|S, Xbox One e Xbox 360)**.
-  - Giro analógico suave e proporcional via stick esquerdo (Pan & Tilt).
+ - Suporte completo e plug-and-play para controles **Sony PlayStation DualSense (PS5) / DualShock 4 (PS4)** e controles **Microsoft Xbox (Xbox Series X|S, Xbox One e Xbox 360)**.
+ - Giro analógico suave e proporcional via stick esquerdo (Pan & Tilt).
 - **💡 Painel de Dicas & Guia Rápido de Atalhos (Botão `🎮 Dicas`):**
-  - Painel integrado expansível na interface que lista instantaneamente todos os controles de Gamepad (DualSense / Xbox Series X|S / Xbox) e atalhos de Teclado & Mouse (pausar/retomar, capturar foto, gravar vídeo MP4, alternar SD/HD, tela cheia e zoom).
+ - Painel integrado expansível na interface que lista instantaneamente todos os controles de Gamepad (DualSense / Xbox Series X|S / Xbox) e atalhos de Teclado & Mouse (pausar/retomar, capturar foto, gravar vídeo MP4, alternar SD/HD, tela cheia e zoom).
 - **🧹 Limpar Dados / Cache (Privacidade & Reset de Fábrica):**
-  - Botão integrado no painel de configurações para apagar senhas, IPs salvos e preferências locais em 1 clique, ideal antes de compartilhar ou migrar de computador.
+ - Botão integrado no painel de configurações para apagar senhas, IPs salvos e preferências locais em 1 clique, ideal antes de compartilhar ou migrar de computador.
 - **🌐 10 Idiomas Nativos Integrados:**
-  - Interface com tradução nativa completa para **Português (Brasil)**, **English**, **Español**, **Français**, **Deutsch**, **Italiano**, **日本語**, **简体中文**, **Русский** e **한국어**, selecionáveis a qualquer momento.
+ - Interface com tradução nativa completa para **Português (Brasil)**, **English**, **Español**, **Français**, **Deutsch**, **Italiano**, **日本語**, **简体中文**, **Русский** e **한국어**, selecionáveis a qualquer momento.
 - **🪟 Iniciar com o Windows & Iniciar Minimizado:** Opção integrada no registro do Windows para inicialização automática silenciosa na bandeja/barra de tarefas.
-- **📦 100% Portátil:** Pode ser empacotado em um executável autônomo `.exe` que roda direto de um pendrive ou partição sem necessidade de ter Python instalado.
+- **📦 100% :** Pode ser empacotado em um executável autônomo `.exe` que roda direto de um pendrive ou partição sem necessidade de ter Python instalado.
 
 ---
 
@@ -100,9 +130,9 @@ Um aplicativo desktop moderno, ultraleve, portátil e de alto desempenho para Wi
 
 ## 🚀 Instalação e Execução
 
-### Opção 1: Usando a Versão Portátil (Recomendado para Usuários)
-1. Baixe ou acesse a pasta da versão portátil (`dist/ICSee_Viewer/` ou `ICSee_Viewer_Portatil`).
-2. Dê um duplo clique em `ICSee_Viewer.exe`.
+### Opção 1: Usando a Versão (Recomendado para Usuários)
+1. Baixe ou acesse a pasta da versão (`dist/ICYoosee Viewer/` ou `ICYoosee Viewer_Portatil`).
+2. Dê um duplo clique em `ICYoosee Viewer.exe`.
 3. Pronto! Não requer instalação de Python, bibliotecas ou dependências.
 
 ### Opção 2: A Partir do Código Fonte (Desenvolvedores)
@@ -124,12 +154,12 @@ pip install -r requirements.txt
 python app.py
 ```
 
-### Compilar a Versão Portátil (.exe)
-Para gerar sua própria pasta portátil independente:
+### Compilar a Versão (.exe)
+Para gerar sua própria pasta independente:
 ```bash
 python build_exe.py
 ```
-O executável compilado com todos os componentes necessários será gerado na pasta `dist/ICSee_Viewer/`.
+O executável compilado com todos os componentes necessários será gerado na pasta `dist/ICYoosee Viewer/`.
 
 ---
 
@@ -137,10 +167,10 @@ O executável compilado com todos os componentes necessários será gerado na pa
 
 1. Clique no ícone **⚙️** no canto superior direito para abrir as configurações.
 2. Defina os campos de conexão:
-   - **IP:** Endereço IP da câmera (ex: `192.168.1.100`).
-   - **Porta:** Padrão `8899`.
-   - **Usuário:** Nome do usuário (padrão de fábrica: `admin`).
-   - **Senha:** Digite a senha cadastrada na câmera (use o botão `👁️` para verificar).
+  - **IP:** Endereço IP da câmera (ex: `192.168.1.100`).
+  - **Porta:** Padrão `8899`.
+  - **Usuário:** Nome do usuário (padrão de fábrica: `admin`).
+  - **Senha:** Digite a senha cadastrada na câmera (use o botão `👁️` para verificar).
 3. Clique em **💾 Salvar e Conectar**.
 4. **Para Limpar Dados:** Utilize o botão **🧹 Limpar Dados / Cache** para restaurar instantaneamente as configurações para o padrão limpo de fábrica e apagar senhas e histórico salvos.
 
@@ -150,21 +180,21 @@ O executável compilado com todos os componentes necessários será gerado na pa
 
 ```text
 icsee-desktop-viewer/
-├── app.py                  # Ponto de entrada da aplicação
-├── main_window.py          # Janela principal PyQt6, gravação MP4, layouts e canvas
-├── camera_manager.py       # Gerenciador de conexão ONVIF/Sofia e construtor RTSP
-├── audio_manager.py        # Módulos de recepção e intercomunicação bidirecional (PyAudio/Sofia)
-├── video_worker.py         # Thread de decodificação de vídeo em tempo real (OpenCV)
-├── gamepad_worker.py       # Driver de entrada para controles DualSense e Xbox (pygame-ce)
-├── build_exe.py            # Script automatizado para geração da versão portátil
-├── config.example.json     # Modelo limpo de configuração para novos usuários
-├── Iniciar_Camera.bat      # Inicializador silencioso para Windows
+├── app.py         # Ponto de entrada da aplicação
+├── main_window.py     # Janela principal PyQt6, gravação MP4, layouts e canvas
+├── camera_manager.py    # Gerenciador de conexão ONVIF/Sofia e construtor RTSP
+├── audio_manager.py    # Módulos de recepção e intercomunicação bidirecional (PyAudio/Sofia)
+├── video_worker.py     # Thread de decodificação de vídeo em tempo real (OpenCV)
+├── gamepad_worker.py    # Driver de entrada para controles DualSense e Xbox (pygame-ce)
+├── build_exe.py      # Script automatizado para geração da versão 
+├── config.example.json   # Modelo limpo de configuração para novos usuários
+├── Iniciar_Camera.bat   # Inicializador silencioso para Windows
 ├── Iniciar_Com_Console.bat # Inicializador com console de depuração
-├── requirements.txt        # Dependências do projeto
-├── LICENSE                 # Licença de código aberto MIT
-├── README.md               # Apresentação do projeto e visão geral
-├── MANUAL.md               # Manual de instruções detalhado
-└── AGENTS.md               # Especificação técnica para desenvolvedores e agentes IA
+├── requirements.txt    # Dependências do projeto
+├── LICENSE         # Licença de código aberto MIT
+├── README.md        # Apresentação do projeto e visão geral
+├── MANUAL.md        # Manual de instruções detalhado
+└── AGENTS.md        # Especificação técnica para desenvolvedores e agentes IA
 ```
 
 ---
@@ -178,13 +208,13 @@ Entusiasta de tecnologia, informática, jogos, manutenção de sistemas e tradu�
 
 ### 🛠️ Projetos & Contribuições
 
-- [AI-Chat-Vault](https://github.com/Emertels/AI-Chat-Vault) — Backup portátil e recuperação de conversas locais de 20+ ferramentas e assistentes de IA.
-- [Antigravity — Tradução PT-BR](https://github.com/Emertels/Antigravity-Traducao-PTBR) — Localização completa do Antigravity para Português do Brasil.
+- [AI-Chat-Vault](https://github.com/Emertels/AI-Chat-Vault) — Backup e recuperação de conversas locais de 20+ ferramentas e assistentes de IA.
+- [Antigravity — Tradução PT-BR](https://github.com/Emertels/Antigravity-Traducao-PTBR) — Localização completa do Google Antigravity Desktop para Português do Brasil.
 - [Codex Router — Tradução PT-BR](https://github.com/Emertels/CodexRouter-Traducao-PTBR) — Pacote de tradução e localização do Codex Router Control Center em PT-BR.
 - [Cursor AI — Tradução PT-BR](https://github.com/Emertels/Cursor-Traducao-PTBR) — Localização completa e profunda do Cursor AI para Português do Brasil.
 - [Devin AI — Tradução PT-BR](https://github.com/Emertels/Devin-Traducao-PTBR) — Tradução e localização completa do Devin Desktop para Português do Brasil.
 - [GPU Tweak III — Tradução PT-BR](https://github.com/Emertels/GPU-Tweak-III-Traducao-PTBR) — Tradução em português brasileiro e instalador automatizado para ASUS GPU Tweak III.
-- [ICSee Desktop Viewer](https://github.com/Emertels/ICSee-Desktop-Viewer) — Aplicativo desktop moderno e portátil para visualização e controle de câmeras ICSee e ONVIF no Windows.
+- [ICYoosee Viewer](https://github.com/Emertels/ICYoosee-Viewer) — Aplicativo desktop moderno e para visualização e controle de câmeras ICSee e ONVIF no Windows.
 - [Microsoft Photos Fix](https://github.com/Emertels/Microsoft-Photos-Fix) — Solução definitiva em PowerShell e C# para rota de inicialização rápida e visualização no app Fotos do Windows.
 - [PSBBN-Translator](https://github.com/Emertels/PSBBN-Translator) — Suíte corporativa de tradução e localização para o PSBBN Definitive Project (PlayStation 2) em 40 idiomas.
 - [Silent Hill: Homecoming — Tradução PT-BR](https://github.com/Emertels/Silent-Hill-Homecoming-Traducao-PTBR) — Tradução e revisão completa do jogo para PC em português brasileiro.

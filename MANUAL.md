@@ -1,10 +1,10 @@
-# 📖 Manual do Usuário - ICSee Desktop Viewer
+# 📖 Manual do Usuário - ICYoosee Viewer
 
 <p align="center">
-  <b>🇧🇷 Português</b> | <a href="MANUAL.en.md">🇺🇸 English</a>
+ <b>🇧🇷 Português</b> | <a href="MANUAL.en.md">🇺🇸 English</a>
 </p>
 
-Guia de instruções e referência de uso do **ICSee Desktop Viewer** para câmeras de segurança Xiongmai / ICSee com lente dupla (*Dual-Lens*).
+Guia de instruções e referência de uso do **ICYoosee Viewer** para câmeras de segurança Xiongmai / ICSee com lente dupla (*Dual-Lens*).
 
 ---
 
@@ -30,7 +30,7 @@ Guia de instruções e referência de uso do **ICSee Desktop Viewer** para câme
 
 ## 1. Visão Geral
 
-O **ICSee Desktop Viewer** é uma solução completa para visualização, gravação e controle de câmeras IP baseadas na tecnologia Xiongmai / ICSee. Ao contrário dos programas pesados ou plugins ActiveX antigos, o aplicativo se comunica diretamente pelos protocolos de rede:
+O **ICYoosee Viewer** é uma solução completa para visualização, gravação e controle de câmeras IP baseadas na tecnologia Xiongmai / ICSee. Ao contrário dos programas pesados ou plugins ActiveX antigos, o aplicativo se comunica diretamente pelos protocolos de rede:
 - **ONVIF (porta 8899):** Para descoberta e comandos de giro motorizado (PTZ).
 - **RTSP (porta 554):** Para transmissão do vídeo em tempo real com baixa latência.
 - **Gravação MP4:** Gravação em segundo plano diretamente para a pasta Vídeos.
@@ -50,9 +50,9 @@ O aplicativo é calibrado para modelos de **lente dupla** (como a `XM535_X6E-WEQ
 1. Baixe e instale o Python marcando a caixa **"Add Python to PATH"**.
 2. Abra o terminal (PowerShell ou Prompt de Comando) na pasta do projeto.
 3. Instale os módulos necessários executando:
-   ```cmd
-   pip install -r requirements.txt
-   ```
+  ```cmd
+  pip install -r requirements.txt
+  ```
 
 ---
 
@@ -61,13 +61,13 @@ O aplicativo é calibrado para modelos de **lente dupla** (como a `XM535_X6E-WEQ
 Você pode abrir o aplicativo de três formas simples:
 
 1. **Atalho da Área de Trabalho:**
-   - Dê um duplo clique no ícone **Câmera ICSee** criado na sua Área de Trabalho.
+  - Dê um duplo clique no ícone **Câmera ICSee** criado na sua Área de Trabalho.
 2. **Arquivo de Inicialização Silenciosa:**
-   - Dê um duplo clique no arquivo `Iniciar_Camera.bat` dentro da pasta do programa. Ele executa silenciosamente em segundo plano, sem abrir janelas pretas do terminal.
-3. **Pelo Executável Portátil:**
-   - Dê um duplo clique em `ICSee_Viewer.exe` (na pasta portátil ou compilada `dist\ICSee_Viewer`), rodando de forma 100% autônoma sem requerer Python instalado.
+  - Dê um duplo clique no arquivo `Iniciar_Camera.bat` dentro da pasta do programa. Ele executa silenciosamente em segundo plano, sem abrir janelas pretas do terminal.
+3. **Pelo Executável :**
+  - Dê um duplo clique em `ICYoosee Viewer.exe` (na pasta ou compilada `dist\ICYoosee Viewer`), rodando de forma 100% autônoma sem requerer Python instalado.
 4. **Pelo Terminal (Modo Diagnóstico):**
-   - Execute `python app.py` ou abra o arquivo `Iniciar_Com_Console.bat` caso queira visualizar os logs de depuração.
+  - Execute `python app.py` ou abra o arquivo `Iniciar_Com_Console.bat` caso queira visualizar os logs de depuração.
 
 ---
 
@@ -83,11 +83,11 @@ Se você configurou uma senha na câmera pelo app móvel ICSee (no menu **Config
 
 1. Clique no botão **⚙️** (Configurações) no topo superior direito da janela.
 2. O painel se expandirá com os campos organizados:
-   - **IP:** Endereço IP da câmera (ex: `192.168.1.100`).
-   - **Porta:** Mantenha `8899`.
-   - **Usuário:** Digite o usuário cadastrado (ex: `admin`).
-   - **Senha:** Digite a senha cadastrada na câmera.
-     > *Dica: Clique no botão `👁️` ao lado da senha para visualizá-la e conferir.*
+  - **IP:** Endereço IP da câmera (ex: `192.168.1.100`).
+  - **Porta:** Mantenha `8899`.
+  - **Usuário:** Digite o usuário cadastrado (ex: `admin`).
+  - **Senha:** Digite a senha cadastrada na câmera.
+   > *Dica: Clique no botão `👁️` ao lado da senha para visualizá-la e conferir.*
 3. Clique no botão **💾 Salvar e Conectar**.
 4. Suas credenciais são salvas **imediatamente** no arquivo `config.json` e a conexão é iniciada.
 
@@ -117,12 +117,12 @@ As câmeras dual-lens transmitem os dois sensores em um único quadro de vídeo 
 ## 6. Resolução e Qualidade de Imagem (SD vs HD)
 
 - **⚡ SD (Sub-stream - 640x720):**
-  - Consumo mínimo de memória e CPU.
-  - Latência praticamente nula (resposta instantânea).
-  - Recomendado para redes Wi-Fi ou janelas minimizadas.
+ - Consumo mínimo de memória e CPU.
+ - Latência praticamente nula (resposta instantânea).
+ - Recomendado para redes Wi-Fi ou janelas minimizadas.
 - **🌟 HD (Main-stream - 2304x2592):**
-  - Resolução máxima ultra-nítida dos sensores de 8 MP.
-  - Perfeito para identificar rostos, placas e detalhes finos.
+ - Resolução máxima ultra-nítida dos sensores de 8 MP.
+ - Perfeito para identificar rostos, placas e detalhes finos.
 
 ---
 
@@ -130,15 +130,15 @@ As câmeras dual-lens transmitem os dois sensores em um único quadro de vídeo 
 
 No centro do controle direcional D-Pad existe o botão central de pausa:
 - **Ao clicar quando o vídeo está passando:**
-  - O fluxo é congelado imediatamente.
-  - Qualquer movimento de giro PTZ é interrompido.
-  - O botão muda para o ícone de Play `▶` com fundo amarelo dourado.
-  - Na tela surge o selo dourado `⏸️ CÂMERA PAUSADA`.
-  - Um pop-up verde de **3 segundos** avisa: `⏸️ Câmera Pausada! Clique no botão central para retomar.`
+ - O fluxo é congelado imediatamente.
+ - Qualquer movimento de giro PTZ é interrompido.
+ - O botão muda para o ícone de Play `▶` com fundo amarelo dourado.
+ - Na tela surge o selo dourado `⏸️ CÂMERA PAUSADA`.
+ - Um pop-up verde de **3 segundos** avisa: `⏸️ Câmera Pausada! Clique no botão central para retomar.`
 - **Ao clicar quando o vídeo está pausado:**
-  - O fluxo é reconectado ao vivo.
-  - O botão retorna para o ícone de pausa `⏸` em tom ardósia azulado.
-  - Um pop-up verde de **3 segundos** avisa: `▶️ Câmera Iniciada! Transmissão ao vivo retomada.`
+ - O fluxo é reconectado ao vivo.
+ - O botão retorna para o ícone de pausa `⏸` em tom ardósia azulado.
+ - Um pop-up verde de **3 segundos** avisa: `▶️ Câmera Iniciada! Transmissão ao vivo retomada.`
 - **Atalhos rápidos:** Pressione a **Barra de Espaço** no teclado ou o botão **Círculo (`○`)** / **`B`** no controle.
 
 ---
@@ -147,21 +147,21 @@ No centro do controle direcional D-Pad existe o botão central de pausa:
 
 Para focar em uma das duas lentes e aproximar detalhes:
 - **2 Cliques com o Mouse no Vídeo:**
-  - Dê dois cliques na lente superior (ou esquerda no modo lado a lado): ela se expandirá para ocupar toda a área de vídeo do programa.
-  - Dê dois cliques na lente inferior (ou direita no modo lado a lado): ela se expandirá na área de vídeo.
-  - Dê dois cliques novamente em qualquer ponto do vídeo ampliado para **restaurar a visão das duas lentes juntas**.
+ - Dê dois cliques na lente superior (ou esquerda no modo lado a lado): ela se expandirá para ocupar toda a área de vídeo do programa.
+ - Dê dois cliques na lente inferior (ou direita no modo lado a lado): ela se expandirá na área de vídeo.
+ - Dê dois cliques novamente em qualquer ponto do vídeo ampliado para **restaurar a visão das duas lentes juntas**.
 - **Gatilhos do Controle DualSense / Xbox:**
-  - **Gatilho L2 / LT:** Expande / restaura a lente superior (ou esquerda).
-  - **Gatilho R2 / RT:** Expande / restaura a lente inferior (ou direita).
+ - **Gatilho L2 / LT:** Expande / restaura a lente superior (ou esquerda).
+ - **Gatilho R2 / RT:** Expande / restaura a lente inferior (ou direita).
 - **🔍 Zoom Digital Contínuo (Ctrl + Scroll do Mouse):**
-  - Com a câmera expandida (ou em qualquer modo), **aponte o cursor do mouse exatamente no ponto** que deseja ampliar.
-  - **Segure a tecla `Ctrl` e gire a rodinha (scroll) do mouse**:
-    - **Girar para cima:** Aproxima o zoom (até 5.0x) exatamente no ponto onde o cursor está apontando.
-    - **Girar para baixo:** Afasta o zoom de volta até 1.0x.
-  - **Arrastar para Navegar (Pan):** Quando a imagem estiver com zoom (> 1.0x), clique e segure o **botão esquerdo do mouse** para arrastar e navegar livremente pelo quadro ampliado.
-  - **Resetar o Zoom com 2 Cliques:** Se a imagem estiver com zoom digital, basta dar dois cliques com o mouse para retornar instantaneamente a 1.0x.
+ - Com a câmera expandida (ou em qualquer modo), **aponte o cursor do mouse exatamente no ponto** que deseja ampliar.
+ - **Segure a tecla `Ctrl` e gire a rodinha (scroll) do mouse**:
+  - **Girar para cima:** Aproxima o zoom (até 5.0x) exatamente no ponto onde o cursor está apontando.
+  - **Girar para baixo:** Afasta o zoom de volta até 1.0x.
+ - **Arrastar para Navegar (Pan):** Quando a imagem estiver com zoom (> 1.0x), clique e segure o **botão esquerdo do mouse** para arrastar e navegar livremente pelo quadro ampliado.
+ - **Resetar o Zoom com 2 Cliques:** Se a imagem estiver com zoom digital, basta dar dois cliques com o mouse para retornar instantaneamente a 1.0x.
 - **🖥️ Tela Cheia Completa (F11):**
-  - Pressione **`F11`** a qualquer momento: o programa entra em tela cheia cobrindo 100% do monitor, inclusive a barra de tarefas do Windows, mantendo todos os botões e atalhos perfeitamente acessíveis. Pressione `F11` novamente para restaurar a janela.
+ - Pressione **`F11`** a qualquer momento: o programa entra em tela cheia cobrindo 100% do monitor, inclusive a barra de tarefas do Windows, mantendo todos os botões e atalhos perfeitamente acessíveis. Pressione `F11` novamente para restaurar a janela.
 
 ---
 
@@ -205,10 +205,10 @@ Grave a transmissão da câmera diretamente no seu computador no padrão univers
 
 1. No painel lateral direito, localize a seção **🎥 Gravação de Vídeo (Universal MP4)**.
 2. Selecione a programação desejada no seletor **Tempo**:
-   - `Gravar sem limite (Interromper manualmente)`: grava continuamente até você interromper.
-   - `Interromper após 15 minutos`, `30 minutos`, `1 hora`, `2 horas`, `4 horas`, `6 horas`, `8 horas`, **`10 horas`**, `12 horas` e `24 horas`.
+  - `Gravar sem limite (Interromper manualmente)`: grava continuamente até você interromper.
+  - `Interromper após 15 minutos`, `30 minutos`, `1 hora`, `2 horas`, `4 horas`, `6 horas`, `8 horas`, **`10 horas`**, `12 horas` e `24 horas`.
 3. **Opção Desligar PC ao finalizar:**
-   - Se você marcar a caixa **"Desligar computador ao finalizar"**, assim que o tempo programado (ex: 10 horas) terminar, o aplicativo salva o arquivo de vídeo e desliga o computador automaticamente (com janela de 60 segundos com opção para cancelar).
+  - Se você marcar a caixa **"Desligar computador ao finalizar"**, assim que o tempo programado (ex: 10 horas) terminar, o aplicativo salva o arquivo de vídeo e desliga o computador automaticamente (com janela de 60 segundos com opção para cancelar).
 4. Clique em **🔴 Iniciar Gravação** (ou aperte a tecla **`R`** no teclado).
 5. O botão se transforma em **⏹️ Interromper Gravação** (vermelho vivo). Ao clicar para parar, o botão muda imediatamente para **`⏳ Interrompendo gravação...`** enquanto fecha e salva o arquivo com segurança.
 6. Os vídeos são salvos na sua pasta de usuário **Vídeos** (`C:\Usuários\SeuNome\Videos`) com o nome padronizado `Gravacao_ICSee_[Modo]_[Data_Hora].mp4`.
@@ -220,9 +220,9 @@ Grave a transmissão da câmera diretamente no seu computador no padrão univers
 
 Logo abaixo da seção de gravação, você encontra o painel de controle das lâmpadas da câmera:
 - **🌙 Modo Noturno:**
-  - Desliga os holofotes de LED branco e ativa a visão noturna padrão por infravermelho (preto e branco). Ideal para discrição total no escuro.
+ - Desliga os holofotes de LED branco e ativa a visão noturna padrão por infravermelho (preto e branco). Ideal para discrição total no escuro.
 - **💡 Modo Iluminado:**
-  - Acende os holofotes de LED branco da câmera, iluminando todo o ambiente físico e transmitindo a imagem em cores plenas mesmo na escuridão.
+ - Acende os holofotes de LED branco da câmera, iluminando todo o ambiente físico e transmitindo a imagem em cores plenas mesmo na escuridão.
 - Ambos os modos são acionados instantaneamente no hardware da câmera sem travar a transmissão.
 
 ---
@@ -249,14 +249,14 @@ No painel lateral, marque a caixa **"🤖 Modo Automático (Pessoas)"**:
 ## 12. Captura de Tela Instantânea (Snapshot)
 
 - **Como acionar:**
-  - Clique no botão **📸 Foto** no topo;
-  - Pressione a tecla **`S`** no teclado;
-  - Ou pressione **Triângulo (`△`)** / **`Y`** no controle.
+ - Clique no botão **📸 Foto** no topo;
+ - Pressione a tecla **`S`** no teclado;
+ - Ou pressione **Triângulo (`△`)** / **`Y`** no controle.
 - **O que acontece ao capturar:**
-  - Flash de obturador na tela;
-  - Imagem gravada na pasta **Imagens** (`Pictures`);
-  - Nome gerado: `Captura_ICSee_[Modo]_[Data_Hora].png`;
-  - Pop-up verde na tela exibindo o nome salvo que **some automaticamente após 3 segundos**.
+ - Flash de obturador na tela;
+ - Imagem gravada na pasta **Imagens** (`Pictures`);
+ - Nome gerado: `Captura_ICSee_[Modo]_[Data_Hora].png`;
+ - Pop-up verde na tela exibindo o nome salvo que **some automaticamente após 3 segundos**.
 
 ---
 
@@ -265,8 +265,8 @@ No painel lateral, marque a caixa **"🤖 Modo Automático (Pessoas)"**:
 Esqueceu qual botão faz o quê no controle ou no teclado?
 - Clique no botão **`🎮 Dicas`** no topo da janela.
 - Uma gaveta visual se abrirá exibindo dois cartões completos:
-  - **Cartão do Controle:** Lista cada botão do PlayStation DualSense e Xbox.
-  - **Cartão do Teclado:** Lista todos os atalhos de navegação, foto (`S`), gravação (`R`), tela cheia (`F11`), pausa (`Espaço`) e fixação (`T`).
+ - **Cartão do Controle:** Lista cada botão do PlayStation DualSense e Xbox.
+ - **Cartão do Teclado:** Lista todos os atalhos de navegação, foto (`S`), gravação (`R`), tela cheia (`F11`), pausa (`Espaço`) e fixação (`T`).
 - Clique em **✕ Fechar** para recolher a gaveta quando não precisar mais.
 
 ---

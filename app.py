@@ -1,5 +1,5 @@
 """
-Main entry point for ICSee Desktop Viewer.
+Main entry point for ICYoosee Viewer.
 """
 
 import sys
@@ -13,7 +13,7 @@ if current_dir not in sys.path:
 
 def show_critical_error(msg: str):
     import ctypes
-    ctypes.windll.user32.MessageBoxW(0, msg, "Erro - ICSee Desktop Viewer", 0x10)
+    ctypes.windll.user32.MessageBoxW(0, msg, "Erro - ICYoosee Viewer", 0x10)
 
 try:
     from PyQt6.QtWidgets import QApplication
@@ -27,7 +27,7 @@ try:
         )
 
         app = QApplication(sys.argv)
-        app.setApplicationName("ICSee Desktop Viewer")
+        app.setApplicationName("ICYoosee Viewer")
         app.setOrganizationName("ICSeeViewer")
 
         base_dir = getattr(sys, '_MEIPASS', current_dir)

@@ -1,7 +1,7 @@
 """
 Internationalization (i18n) Module — 10 Languages Complete Edition
 ===================================================================
-Comprehensive multilingual support for ICSee Desktop Viewer.
+Comprehensive multilingual support for ICYoosee Viewer.
 Supported Languages:
   1. pt  — Português (Brasil)
   2. en  — English
@@ -40,16 +40,16 @@ LANGUAGES: List[Tuple[str, str]] = [
 STRINGS: dict[str, dict[str, str]] = {
     # App Title & Headers
     "app_title": {
-        "pt": "ICSee Desktop Viewer v1.1.0",
-        "en": "ICSee Desktop Viewer v1.1.0",
-        "es": "ICSee Desktop Viewer v1.1.0",
-        "fr": "ICSee Desktop Viewer v1.1.0",
-        "de": "ICSee Desktop Viewer v1.1.0",
-        "it": "ICSee Desktop Viewer v1.1.0",
-        "ja": "ICSee デスクトップビューアー v1.1.0",
-        "zh": "ICSee 桌面监控器 v1.1.0",
-        "ru": "ICSee Desktop Viewer v1.1.0",
-        "ko": "ICSee 데스크톱 뷰어 v1.1.0",
+        "pt": "ICYoosee Viewer v2.0.0",
+        "en": "ICYoosee Viewer v2.0.0",
+        "es": "ICYoosee Viewer v2.0.0",
+        "fr": "ICYoosee Viewer v2.0.0",
+        "de": "ICYoosee Viewer v2.0.0",
+        "it": "ICYoosee Viewer v2.0.0",
+        "ja": "ICSee デスクトップビューアー v2.0.0",
+        "zh": "ICSee 桌面监控器 v2.0.0",
+        "ru": "ICYoosee Viewer v2.0.0",
+        "ko": "ICSee 데스크톱 뷰어 v2.0.0",
     },
     
     # Top Bar Buttons

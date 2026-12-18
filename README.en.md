@@ -1,24 +1,53 @@
-# 📷 ICSee Desktop Viewer
+# 📷 ICYoosee Viewer (v2.0.0)
 
 <p align="center">
-  <a href="README.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
+ <a href="README.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v1.1.0-blue.svg)](https://github.com/Emertels/ICSee-Desktop-Viewer/releases)
+[![Release](https://img.shields.io/badge/Release-v2.0.0-blue.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
+[![Android APK](https://img.shields.io/badge/Android-ICYoosee__Viewer__v2.0.0.apk-3DDC84.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![GUI Framework](https://img.shields.io/badge/GUI-PyQt6-green.svg)](https://riverbankcomputing.com/software/pyqt/)
-[![Streaming](https://img.shields.io/badge/Streaming-OpenCV%20%2F%20RTSP-orange.svg)](https://opencv.org/)
+[![Streaming](https://img.shields.io/badge/Streaming-PyAV%20%2F%20LibVLC%20%2F%20RTSP-orange.svg)](https://opencv.org/)
 [![Recording](https://img.shields.io/badge/Recording-Universal%20MP4-red.svg)](https://en.wikipedia.org/wiki/MP4_file_format)
 [![Gamepad Support](https://img.shields.io/badge/Gamepad-DualSense%20%7C%20Xbox-purple.svg)](https://github.com/pygame-community/pygame-ce)
 [![i18n](https://img.shields.io/badge/i18n-10%20Languages-success.svg)](#-native-10-languages-support)
-[![Portable Build](https://img.shields.io/badge/Build-Portable%20EXE-blueviolet.svg)](https://github.com/Emertels/ICSee-Desktop-Viewer/releases)
+[![Build](https://img.shields.io/badge/Build-EXE%20%2B%20APK-blueviolet.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
 [![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
-[![OS](https://img.shields.io/badge/OS-Windows%2010%20%2F%2011-0078D6.svg)](https://www.microsoft.com/windows)
+[![OS](https://img.shields.io/badge/OS-Windows%2010%2F11%20%7C%20Android-0078D6.svg)](https://www.microsoft.com/windows)
 
-A modern, lightweight, high-performance, and fully portable desktop client for Windows designed to view, record, and control **ICSee / Xiongmai (XM535 / dual lens)** security cameras and generic **ONVIF** cameras in real-time, **without web browsers** and without obsolete NPAPI/ActiveX plugins.
+> **📢 Project Rename Notice (v2.0.0):** **ICSee Desktop Viewer** has been renamed to **ICYoosee Viewer**! Starting with **v2.0.0**, the app unifies both **ICSee / Xiongmai** and **Yoosee / ONVIF** cameras into a single interface, now available for both **Windows (`ICYoosee Viewer.exe`)** and **Android (`ICYoosee Viewer.apk`)**.
+
+A modern, lightweight, high-performance client for **Windows** and **Android** designed to view, record, and control **ICSee / Xiongmai (XM535 / dual lens)** security cameras and **Yoosee / ONVIF** cameras in real-time, **without web browsers** and without obsolete NPAPI/ActiveX plugins.
+
+---
+
+## 🚀 What's New in v2.0.0 (Full Changelog)
+
+*(Includes all improvements from the former v1.1.0 + the major v2.0.0 unification)*
+
+### 🔥 New in v2.0.0 (PC + Android)
+- **ICSee + Yoosee Unification (`ICYoosee Viewer`):**
+  - **Windows (`ICYoosee Viewer.exe`):** Unified tabbed interface (`📹 ICSee` as primary + `📷 Yoosee`), keeping 100% of original ICSee features intact.
+  - **Android (`ICYoosee_Viewer_v2.0.0.apk`):** Completely overhauled Jetpack Compose app powered by **LibVLC** (hardware H.264/H.265 decoding), fully paired with the PC version: **`📹 ICSee`** (left/primary) and **`📷 Yoosee`** (right) tabs, **Wi-Fi auto-discovery (WS-Discovery + port 554)**, **persistent settings (`SharedPreferences`) with no hardcoded credentials**, **sequential PTZ queue (hold-to-move / quick step / speed slider)**, **ONVIF WS-Security Digest auth**, **pinch-to-zoom (1x–4x)**, **`180°` flip & `⇄ PTZ` invert**, **audio mute/unmute**, **pause/resume**, **landscape fullscreen**, and **camera reboot with confirmation**. *(The early `ICYoosee_Viewer_v1.0.0_BETA.apk` remains preserved in the `v1.0.0` release).*
+  - **Security & Reliability (v2.0.0):** Removed hardcoded credentials from Android source code, disabled cloud backup (`allowBackup="false"`), updated `.gitignore` to exclude `config_yoosee.json` and `Capturas/`, added reboot confirmation dialog, seekbar + `📂 Open Folder` button in **`💾 Recordings`**, and cleaned up duplicate methods in `yoosee_panel.py`.
+- **Full Yoosee Camera Support:**
+  - Ultra-low latency RTSP streaming via **PyAV (UDP)** on PC and **LibVLC (TCP)** on Android.
+  - **ONVIF PTZ Control (Port 5000):** Hold directional arrows for continuous rotation or tap for quick steps; 650 ms calibrated pulse on Android.
+  - **180° Image Inversion & PTZ Flip (`🔄 180°` / `⇄ PTZ`):** Available on the top bar for both cameras (**ICSee** and **Yoosee**).
+  - **Recordings Panel (`💾 Recordings`):** Built-in left-side playback panel filtered per camera (**ICSee** / **Yoosee**), for watching local `.mp4` recordings saved in **`Videos`** at **`1x`**, **`2x`**, and **`⏩ 5x`** without flicker. *(Note: ICSee `XM535` firmware does not expose the physical microSD card over ONVIF `Recording` or DVRIP `34567` on the local network — physical SD card playback is restricted to the official ICSee mobile app or a card reader).*
+  - **General Settings (`⚙️ General`):** Dedicated top-right menu with instant auto-saving **Language**, **Start with Windows**, **Start Minimized**, and modal **🎮 Tips & Shortcuts** overlay.
+  - **Digital Zoom (`Ctrl + Scroll`), Fullscreen (Double-click / `F11`), `📌 Pin` (Always on Top), `🔊 Listen Audio` (Yoosee), and Snapshot (`📸 Photo`).**
+
+### ✨ Incorporated Improvements (from v1.1.0)
+- **New Dark Clear Data & Cache Dialog (`Clear Data / Cache`):**
+  - Modern dark modal dialog with crisp contrast and full **Yes / No** button translations across all 10 supported languages.
+- **Full International Support (10 Languages):**
+  - Portuguese (PT-BR), English (EN), Spanish (ES), French (FR), German (DE), Italian (IT), Japanese (JA), Mandarin (ZH), Russian (RU), and Korean (KO).
+- **Stream Stability & Reconnection:** Enhanced stream error handling and real-time status updates.
 
 <p align="center">
-  <img src="assets/icsee_desktop_viewer_preview_censored.png" alt="Main Interface of ICSee Desktop Viewer with Side-by-Side Mode and Shortcuts Guide" width="95%">
+ <img src="assets/icsee_desktop_viewer_preview_censored.png" alt="Main Interface of ICYoosee Viewer with Side-by-Side Mode and Shortcuts Guide" width="95%">
 </p>
 
 ---
@@ -28,38 +57,38 @@ A modern, lightweight, high-performance, and fully portable desktop client for W
 - **🔍 Smart Auto-Discovery (WS-Discovery):** Automatic network scan using the **ONVIF WS-Discovery** standard and local subnet probe for instant detection of cameras with full names displayed without truncation.
 - **⚡ Ultra-Low Latency Streaming:** Direct hardware decoding via **RTSP/FFmpeg** with instant hot-swapping between **Fluid SD (640x720)** and **Ultra HD (2304x2592)** streams.
 - **🔊 Full Two-Way Audio (2-Way Intercom):**
-  - **🔊 Listen Audio:** One-click to hear incoming audio captured by the camera's microphone in real time through PC speakers/headphones.
-  - **🎙️ Talk to Camera (1-Click Continuous Intercom):** Click once to start hands-free continuous voice transmission from your PC microphone to the camera's external speaker (with 3.5x digital gain and soft limiting for outdoor clarity). Click again to stop—no holding down required!
+ - **🔊 Listen Audio:** One-click to hear incoming audio captured by the camera's microphone in real time through PC speakers/headphones.
+ - **🎙️ Talk to Camera (1-Click Continuous Intercom):** Click once to start hands-free continuous voice transmission from your PC microphone to the camera's external speaker (with 3.5x digital gain and soft limiting for outdoor clarity). Click again to stop—no holding down required!
 - **🔎 Digital Zoom with `Ctrl` + Mouse Wheel:**
-  - Smoothly zoom in up to **5.0x** at your cursor position using `Ctrl` + Mouse Scroll.
-  - Pan and navigate freely by dragging with the left mouse button.
-  - Double-click to instantly reset zoom back to 1.0x.
+ - Smoothly zoom in up to **5.0x** at your cursor position using `Ctrl` + Mouse Scroll.
+ - Pan and navigate freely by dragging with the left mouse button.
+ - Double-click to instantly reset zoom back to 1.0x.
 - **📐 Dual-Lens Intelligent Multi-View:**
-  - **Normal Mode (Vertical):** Top lens (PTZ motorized) stacked over bottom lens (fixed panoramic).
-  - **Side-by-Side Mode (Horizontal):** Both lenses rendered side-by-side in wide widescreen aspect ratio.
-  - **Double Click / L2 & R2 Triggers:** Instantly expand either the top or bottom lens to full window with 2 quick clicks or gamepad triggers.
+ - **Normal Mode (Vertical):** Top lens (PTZ motorized) stacked over bottom lens (fixed panoramic).
+ - **Side-by-Side Mode (Horizontal):** Both lenses rendered side-by-side in wide widescreen aspect ratio.
+ - **Double Click / L2 & R2 Triggers:** Instantly expand either the top or bottom lens to full window with 2 quick clicks or gamepad triggers.
 - **⏸️ Instant Video Pause & Resume:** Central D-Pad button (`⏸` / `▶`) or `Spacebar` with an elegant gold status overlay.
 - **🎥 Universal MP4 Video Recorder with Auto PC Shutdown:**
-  - Records directly to user's **Videos** folder with near-zero CPU overhead via background worker.
-  - Duration selector: **Continuous (No limit)**, **15 min**, **30 min**, **1h**, **2h**, **4h**, **6h**, **8h**, **10h**, **12h**, and **24h**.
-  - **Shut Down PC Option:** Automatically shuts down the computer with a 60s safety countdown when scheduled recording finishes.
+ - Records directly to user's **Videos** folder with near-zero CPU overhead via background worker.
+ - Duration selector: **Continuous (No limit)**, **15 min**, **30 min**, **1h**, **2h**, **4h**, **6h**, **8h**, **10h**, **12h**, and **24h**.
+ - **Shut Down PC Option:** Automatically shuts down the computer with a 60s safety countdown when scheduled recording finishes.
 - **🤖 Automatic Mode (Sofia AI Human Tracking):**
-  - Low-latency asynchronous trigger via Sofia NetSDK protocol to detect and track persons in real time.
+ - Low-latency asynchronous trigger via Sofia NetSDK protocol to detect and track persons in real time.
 - **💡 Night Vision & Floodlight Illumination:**
-  - **🌙 Night Mode:** Standard infrared night vision (black & white) with LED floodlights turned off.
-  - **💡 Floodlight Mode:** Turns on powerful white LEDs to illuminate the area and record in full color in total darkness.
+ - **🌙 Night Mode:** Standard infrared night vision (black & white) with LED floodlights turned off.
+ - **💡 Floodlight Mode:** Turns on powerful white LEDs to illuminate the area and record in full color in total darkness.
 - **🔄 Remote Hardware Reboot:** One-click button to reboot the camera hardware over the network with scheduled auto-reconnect.
 - **🎮 Full Native Gamepad & Controller Support:**
-  - Complete plug-and-play support for **Sony PlayStation DualSense (PS5) / DualShock 4 (PS4)** and **Microsoft Xbox (Xbox Series X|S, Xbox One, and Xbox 360)** controllers.
-  - Smooth and proportional analog rotation via the left thumbstick (Pan & Tilt).
+ - Complete plug-and-play support for **Sony PlayStation DualSense (PS5) / DualShock 4 (PS4)** and **Microsoft Xbox (Xbox Series X|S, Xbox One, and Xbox 360)** controllers.
+ - Smooth and proportional analog rotation via the left thumbstick (Pan & Tilt).
 - **💡 Built-in Tips Panel & Quick Controls Guide (`🎮 Tips` Button):**
-  - Integrated expandable reference panel in the UI displaying all gamepad mappings (DualSense / Xbox Series X|S / Xbox) and keyboard & mouse shortcuts (pause/resume, snapshot, MP4 recording, SD/HD switch, fullscreen, and zoom).
+ - Integrated expandable reference panel in the UI displaying all gamepad mappings (DualSense / Xbox Series X|S / Xbox) and keyboard & mouse shortcuts (pause/resume, snapshot, MP4 recording, SD/HD switch, fullscreen, and zoom).
 - **🧹 Clear Cache / Data (Privacy & Factory Reset):**
-  - Built-in button in Settings to purge saved passwords, camera IPs, and preferences with 1 click before sharing or moving PCs.
+ - Built-in button in Settings to purge saved passwords, camera IPs, and preferences with 1 click before sharing or moving PCs.
 - **🌐 Native 10 Languages Support:**
-  - Full multilingual UI available in **Portuguese (Brazil)**, **English**, **Spanish**, **French**, **German**, **Italian**, **Japanese**, **Simplified Chinese**, **Russian**, and **Korean**.
+ - Full multilingual UI available in **Portuguese (Brazil)**, **English**, **Spanish**, **French**, **German**, **Italian**, **Japanese**, **Simplified Chinese**, **Russian**, and **Korean**.
 - **🪟 Start with Windows & Start Minimized:** Integrated Windows registry autostart support with option to launch directly to taskbar.
-- **📦 100% Portable:** Can be bundled as an autonomous `.exe` that runs directly from USB drives without Python installed.
+- **📦 100% :** Can be bundled as an autonomous `.exe` that runs directly from USB drives without Python installed.
 
 ---
 
@@ -100,9 +129,9 @@ A modern, lightweight, high-performance, and fully portable desktop client for W
 
 ## 🚀 Installation and Execution
 
-### Option 1: Standalone Portable Version (Recommended for End Users)
-1. Download the release package (`ICSee_Viewer_v1.1.0_Portable.zip`) from [Releases](https://github.com/Emertels/ICSee-Desktop-Viewer/releases).
-2. Extract and launch `ICSee_Viewer.exe`.
+### Option 1: Standalone Version (Recommended for End Users)
+1. Download the release package (`ICYoosee Viewer_v1.1.0_.zip`) from [Releases](https://github.com/Emertels/ICYoosee-Viewer/releases).
+2. Extract and launch `ICYoosee Viewer.exe`.
 3. Ready! Does not require Python or any external dependencies installed.
 
 ### Option 2: Running from Source (Developers)
@@ -114,8 +143,8 @@ A modern, lightweight, high-performance, and fully portable desktop client for W
 #### Steps
 ```bash
 # 1. Clone repository
-git clone https://github.com/Emertels/ICSee-Desktop-Viewer.git
-cd ICSee-Desktop-Viewer
+git clone https://github.com/Emertels/ICYoosee-Viewer.git
+cd ICYoosee-Viewer
 
 # 2. Install dependencies
 pip install -r requirements.txt
@@ -124,12 +153,12 @@ pip install -r requirements.txt
 python app.py
 ```
 
-### Building the Portable Package (.exe)
-To compile your own standalone portable build:
+### Building the Package (.exe)
+To compile your own standalone build:
 ```bash
 python build_exe.py
 ```
-The output directory will be created at `dist/ICSee_Viewer/`.
+The output directory will be created at `dist/ICYoosee Viewer/`.
 
 ---
 
@@ -137,11 +166,11 @@ The output directory will be created at `dist/ICSee_Viewer/`.
 
 1. Click the **⚙️** icon at the top right to open settings.
 2. Enter connection parameters:
-   - **IP:** Camera IP address (e.g. `192.168.1.100`).
-   - **Port:** Default `8899`.
-   - **User:** Username (factory default: `admin`).
-   - **Password:** Password configured on the camera (use `👁️` to reveal).
-   - **Language:** Select from 10 available languages.
+  - **IP:** Camera IP address (e.g. `192.168.1.100`).
+  - **Port:** Default `8899`.
+  - **User:** Username (factory default: `admin`).
+  - **Password:** Password configured on the camera (use `👁️` to reveal).
+  - **Language:** Select from 10 available languages.
 3. Click **💾 Save and Connect**.
 4. **To Wipe Saved Data:** Use the **🧹 Clear Cache / Data** button to instantly restore clean defaults and purge stored passwords and IPs.
 
@@ -150,26 +179,26 @@ The output directory will be created at `dist/ICSee_Viewer/`.
 ## 📁 Repository Structure
 
 ```text
-ICSee-Desktop-Viewer/
-├── app.py                  # Application entry point
-├── main_window.py          # PyQt6 main GUI window, layouts, recording, canvas
-├── camera_manager.py       # ONVIF/Sofia connection manager & RTSP builder
-├── audio_manager.py        # Two-way intercom audio receiver & talker
-├── i18n.py                 # Multilingual engine supporting 10 languages
-├── video_worker.py         # Dedicated OpenCV low-latency decoding thread
-├── gamepad_worker.py       # DualSense & Xbox controller driver (pygame-ce)
-├── build_exe.py            # Automated portable PyInstaller build script
-├── config.example.json     # Clean default configuration template
-├── Iniciar_Camera.bat      # Silent Windows launcher
+ICYoosee-Viewer/
+├── app.py         # Application entry point
+├── main_window.py     # PyQt6 main GUI window, layouts, recording, canvas
+├── camera_manager.py    # ONVIF/Sofia connection manager & RTSP builder
+├── audio_manager.py    # Two-way intercom audio receiver & talker
+├── i18n.py         # Multilingual engine supporting 10 languages
+├── video_worker.py     # Dedicated OpenCV low-latency decoding thread
+├── gamepad_worker.py    # DualSense & Xbox controller driver (pygame-ce)
+├── build_exe.py      # Automated PyInstaller build script
+├── config.example.json   # Clean default configuration template
+├── Iniciar_Camera.bat   # Silent Windows launcher
 ├── Iniciar_Com_Console.bat # Debug console launcher
-├── requirements.txt        # Python dependencies
-├── LICENSE                 # MIT Open Source License
-├── README.md               # Portuguese presentation & guide
-├── README.en.md            # English presentation & guide
-├── MANUAL.md               # Detailed user manual (Portuguese)
-├── MANUAL.en.md            # Detailed user manual (English)
-├── AGENTS.md               # Developer & AI architecture specification (Portuguese)
-└── AGENTS.en.md            # Developer & AI architecture specification (English)
+├── requirements.txt    # Python dependencies
+├── LICENSE         # MIT Open Source License
+├── README.md        # Portuguese presentation & guide
+├── README.en.md      # English presentation & guide
+├── MANUAL.md        # Detailed user manual (Portuguese)
+├── MANUAL.en.md      # Detailed user manual (English)
+├── AGENTS.md        # Developer & AI architecture specification (Portuguese)
+└── AGENTS.en.md      # Developer & AI architecture specification (English)
 ```
 
 ---
@@ -188,13 +217,13 @@ Tech enthusiast, gamer, systems maintenance specialist, and software translator/
 
 ### 🛠️ Projects & Contributions
 
-- [AI-Chat-Vault](https://github.com/Emertels/AI-Chat-Vault) — Portable backup and precision recovery for local chats across 20+ agentic AI assistants.
+- [AI-Chat-Vault](https://github.com/Emertels/AI-Chat-Vault) — backup and precision recovery for local chats across 20+ agentic AI assistants.
 - [Antigravity — Brazilian Portuguese Translation](https://github.com/Emertels/Antigravity-Traducao-PTBR) — Complete Portuguese localization of Google Antigravity Desktop.
 - [Codex Router — Brazilian Portuguese Translation](https://github.com/Emertels/CodexRouter-Traducao-PTBR) — Complete translation and localization of Codex Router Control Center.
 - [Cursor AI — Brazilian Portuguese Translation](https://github.com/Emertels/Cursor-Traducao-PTBR) — Deep and comprehensive localization of Cursor AI for Brazilian Portuguese.
 - [Devin AI — Brazilian Portuguese Translation](https://github.com/Emertels/Devin-Traducao-PTBR) — Complete localization of Devin AI Desktop for Brazilian Portuguese.
 - [GPU Tweak III — Brazilian Portuguese Translation](https://github.com/Emertels/GPU-Tweak-III-Traducao-PTBR) — Brazilian Portuguese localization and automated installer for ASUS GPU Tweak III.
-- [ICSee Desktop Viewer](https://github.com/Emertels/ICSee-Desktop-Viewer) — Modern and portable desktop application for viewing and controlling ICSee and ONVIF cameras on Windows.
+- [ICYoosee Viewer](https://github.com/Emertels/ICYoosee-Viewer) — Modern and desktop application for viewing and controlling ICSee and ONVIF cameras on Windows.
 - [Microsoft Photos Fix](https://github.com/Emertels/Microsoft-Photos-Fix) — Advanced PowerShell & C# fix restoring fast launch routes and wallpaper setting for Windows Photos app.
 - [PSBBN-Translator](https://github.com/Emertels/PSBBN-Translator) — Multilingual localization suite for the PSBBN Definitive Project (PlayStation 2) across 40 languages.
 - [Silent Hill: Homecoming — Brazilian Portuguese Translation](https://github.com/Emertels/Silent-Hill-Homecoming-Traducao-PTBR) — Complete translation and canonical revision for the PC version.

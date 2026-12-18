@@ -1,10 +1,10 @@
 # 🤖 Arquitetura Técnica e Guia para Agentes de IA (AGENTS.md)
 
 <p align="center">
-  <b>🇧🇷 Português</b> | <a href="AGENTS.en.md">🇺🇸 English</a>
+ <b>🇧🇷 Português</b> | <a href="AGENTS.en.md">🇺🇸 English</a>
 </p>
 
-Este documento é o guia canônico para engenheiros de software, LLMs e agentes autônomos de IA responsáveis pela manutenção, depuração, teste ou expansão do projeto **ICSee Desktop Viewer**.
+Este documento é o guia canônico para engenheiros de software, LLMs e agentes autônomos de IA responsáveis pela manutenção, depuração, teste ou expansão do projeto **ICYoosee Viewer**.
 
 ---
 
@@ -14,43 +14,43 @@ O aplicativo é um cliente desktop Windows assíncrono e orientada a eventos, de
 
 ```
 +------------------------------------------------------------------------------------+
-|                               Thread Principal GUI PyQt6                           |
-|                                  (main_window.py)                                  |
-|   +--------------------+  +----------------------+  +--------------------------+   |
-|   | Top Bar Dinâmica   |  | Painel Configurações |  |   Canvas VideoWidget     |   |
-|   | - Botões dinâmicos |  | - IP / Porta / User  |  | - Slicer de Lente Dupla  |   |
-|   | - Alternar SD / HD |  | - Ocultar/Exibir Senh|  | - Zoom Digital (Ctrl+Wh) |   |
-|   | - Layout ⯀ / ⚏     |  | - Limpar Cache/Dados |  | - Toasts Failsafe (3s/5s)|   |
-|   | - 📸 Fotos         |  | - 10 Idiomas Nativos |  | - Flash de Obturador     |   |
-|   +--------------------+  +----------------------+  +--------------------------+   |
-|                              |                      | Painel Lateral ScrollArea|   |
-|                              |                      |  - D-Pad + Botão Pausar  |   |
-|                              |                      |  - 🤖 Auto-Rastreamento  |   |
-|                              |                      |  - 💡 Controle de Luz/LED|   |
-|                              |                      |  - 🔊 Ouvir / 🎙️ Falar   |   |
-|                              |                      |  - 🎥 Gravador MP4       |   |
+|                Thread Principal GUI PyQt6              |
+|                 (main_window.py)                 |
+|  +--------------------+ +----------------------+ +--------------------------+  |
+|  | Top Bar Dinâmica  | | Painel Configurações | |  Canvas VideoWidget   |  |
+|  | - Botões dinâmicos | | - IP / Porta / User | | - Slicer de Lente Dupla |  |
+|  | - Alternar SD / HD | | - Ocultar/Exibir Senh| | - Zoom Digital (Ctrl+Wh) |  |
+|  | - Layout ⯀ / ⚏   | | - Limpar Cache/Dados | | - Toasts Failsafe (3s/5s)|  |
+|  | - 📸 Fotos     | | - 10 Idiomas Nativos | | - Flash de Obturador   |  |
+|  +--------------------+ +----------------------+ +--------------------------+  |
+|               |           | Painel Lateral ScrollArea|  |
+|               |           | - D-Pad + Botão Pausar |  |
+|               |           | - 🤖 Auto-Rastreamento |  |
+|               |           | - 💡 Controle de Luz/LED|  |
+|               |           | - 🔊 Ouvir / 🎙️ Falar  |  |
+|               |           | - 🎥 Gravador MP4    |  |
 +------------------------------------------------------------------------------------+
-           |                             |                             ^
-           | (PTZ rápido & Tracking)     | (Troca a quente de URL)     | (Quadros QImage)
-           v                             v                             |
-+---------------------+        +--------------------+        +---------------------+
-|    CameraManager    |        |    VideoWorker     |        |    GamepadWorker    |
-| (camera_manager.py) |        |  (video_worker.py) |        |  (gamepad_worker.py)|
-| - Sofia TCP :34567  |        | - RTSP Porta 554   |        | - pygame-ce @ 25Hz  |
-| - ONVIF Porta 8899  |        | - cv2.VideoCapture |        | - DualSense / Xbox  |
-| - Detect.DetectTrack|        | - Hot-swap URL     |        | - Controle analógico|
-| - OPPTZControl ~60ms|        | - Transporte TCP   |        | - Parada PTZ & Ação |
-+---------------------+        +--------------------+        +---------------------+
-           |
-           +---------------------------+---------------------------+
-           v                           v                           v
-+---------------------+     +---------------------+     +---------------------+
-|    VideoRecorder    |     | CameraAudioReceiver |     |  CameraAudioTalker  |
-| (cv2.VideoWriter)   |     | (audio_manager.py)  |     | (audio_manager.py)  |
-| - Codec mp4v        |     | - Sofia Porta 34567 |     | - Sofia Porta 34567 |
-| - Fila de quadros   |     | - Saída PyAudio     |     | - Microfone PC + AGC|
-| - Worker secundário |     | - G.711A / PCM16    |     | - TALK_CU_PU_DATA   |
-+---------------------+     +---------------------+     +---------------------+
+      |               |               ^
+      | (PTZ rápido & Tracking)   | (Troca a quente de URL)   | (Quadros QImage)
+      v               v               |
++---------------------+    +--------------------+    +---------------------+
+|  CameraManager  |    |  VideoWorker   |    |  GamepadWorker  |
+| (camera_manager.py) |    | (video_worker.py) |    | (gamepad_worker.py)|
+| - Sofia TCP :34567 |    | - RTSP Porta 554  |    | - pygame-ce @ 25Hz |
+| - ONVIF Porta 8899 |    | - cv2.VideoCapture |    | - DualSense / Xbox |
+| - Detect.DetectTrack|    | - Hot-swap URL   |    | - Controle analógico|
+| - OPPTZControl ~60ms|    | - Transporte TCP  |    | - Parada PTZ & Ação |
++---------------------+    +--------------------+    +---------------------+
+      |
+      +---------------------------+---------------------------+
+      v              v              v
++---------------------+   +---------------------+   +---------------------+
+|  VideoRecorder  |   | CameraAudioReceiver |   | CameraAudioTalker |
+| (cv2.VideoWriter)  |   | (audio_manager.py) |   | (audio_manager.py) |
+| - Codec mp4v    |   | - Sofia Porta 34567 |   | - Sofia Porta 34567 |
+| - Fila de quadros  |   | - Saída PyAudio   |   | - Microfone PC + AGC|
+| - Worker secundário |   | - G.711A / PCM16  |   | - TALK_CU_PU_DATA  |
++---------------------+   +---------------------+   +---------------------+
 ```
 
 ---
@@ -59,43 +59,43 @@ O aplicativo é um cliente desktop Windows assíncrono e orientada a eventos, de
 
 - **SoC:** Xiongmai XM535 (`XM535_X6E-WEQ_8M` ou compatíveis da linha Xiongmai/Sofia).
 - **Arquitetura de Lentes:** Sensor Duplo.
-  - Sensor 1 (Superior): Lente motorizada PTZ móvel.
-  - Sensor 2 (Inferior): Lente fixa grande-angular panorâmica.
+ - Sensor 1 (Superior): Lente motorizada PTZ móvel.
+ - Sensor 2 (Inferior): Lente fixa grande-angular panorâmica.
 - **Composição de Vídeo:** O codificador de hardware multiplexa ambos os sensores em um único quadro empilhado verticalmente:
-  - **Sub-stream (SD):** `640 x 720` (cada lente tem `640 x 360`).
-  - **Main-stream (HD):** `2304 x 2592` (cada lente tem `2304 x 1296`).
+ - **Sub-stream (SD):** `640 x 720` (cada lente tem `640 x 360`).
+ - **Main-stream (HD):** `2304 x 2592` (cada lente tem `2304 x 1296`).
 
 ### 2.1 Autenticação RTSP Xiongmai
 Clientes ONVIF comuns solicitam a URL pelo método `GetStreamUri`. Contudo, ao definir senha na câmera pelo app móvel ICSee em **Configurações Avançadas > NVR/IPC**:
 1. O serviço ONVIF na porta 8899 retorna uma URL desprotegida sem token:
-   `rtsp://<ip>:554/channel=0_stream=0&onvif=0.sdp?real_stream`
+  `rtsp://<ip>:554/channel=0_stream=0&onvif=0.sdp?real_stream`
 2. Conexões RTSP padrão com cabeçalhos HTTP Digest ou Basic resultam em `401 Unauthorized` ou reset de socket pelo firmware.
 3. **Solução implementada:** O firmware Xiongmai requer as credenciais inseridas diretamente como parâmetros na URL RTSP:
-   ```text
-   rtsp://<ip>:554/user=<user>_password=<pass>_channel=0_stream=<0|1>.sdp?real_stream
-   ```
-   - `stream=0`: Main-stream (HD Ultra).
-   - `stream=1`: Sub-stream (SD Fluido).
+  ```text
+  rtsp://<ip>:554/user=<user>_password=<pass>_channel=0_stream=<0|1>.sdp?real_stream
+  ```
+  - `stream=0`: Main-stream (HD Ultra).
+  - `stream=1`: Sub-stream (SD Fluido).
 
 ### 2.2 Protocolo Sofia NetSDK (Porta TCP 34567)
 Enquanto o vídeo trafega via RTSP na porta 554, todos os comandos de controle PTZ, inteligência de rastreamento de pessoas, controle dos refletores de LED e intercomunicação de áudio operam via protocolo binário Sofia NetSDK na porta TCP 34567:
 - **Cabeçalho:** 20 bytes iniciados por `\xff\x00\x00\x00`.
 - **Campos estruturais:**
-  - `0x00`: Byte Mágico (`0xFF`)
-  - `0x04`: Session ID (atribuído no login `LOGIN_REQ 1000`)
-  - `0x08`: Número de Sequência
-  - `0x0c`: ID da Mensagem (`1436` para PTZ, `1040` para Configurações)
-  - `0x10`: Tamanho do Payload (uint32 little-endian)
-  - `0x14`: Conteúdo JSON formatado
+ - `0x00`: Byte Mágico (`0xFF`)
+ - `0x04`: Session ID (atribuído no login `LOGIN_REQ 1000`)
+ - `0x08`: Número de Sequência
+ - `0x0c`: ID da Mensagem (`1436` para PTZ, `1040` para Configurações)
+ - `0x10`: Tamanho do Payload (uint32 little-endian)
+ - `0x14`: Conteúdo JSON formatado
 
 ### 2.3 Protocolo de Áudio Bidirecional (Talkback)
 1. **Sessão:** Autentica conexão socket na porta 34567.
 2. **Reivindicação de Canal:** `TALK_CLAIM` (`msg_id=1434`) reserva o canal de áudio da câmera.
 3. **Início da Transmissão:** `TALK_REQ` (`msg_id=1430`) inicia o streaming.
 4. **Envio de Quadros de Voz:** `TALK_CU_PU_DATA` (`msg_id=1432`):
-   - Subcabeçalho de 8 bytes: `\x00\x00\x01\xfa\x0e\x02@\x01`
-   - Quadros codificados em G.711A (PCMA) (8000 Hz, 16 bits mono, 320 bytes por quadro de 40ms).
-   - Ganho digital via software (3.5x com soft limiter) para assegurar clareza e audibilidade mesmo em ambientes abertos e ruidosos.
+  - Subcabeçalho de 8 bytes: `\x00\x00\x01\xfa\x0e\x02@\x01`
+  - Quadros codificados em G.711A (PCMA) (8000 Hz, 16 bits mono, 320 bytes por quadro de 40ms).
+  - Ganho digital via software (3.5x com soft limiter) para assegurar clareza e audibilidade mesmo em ambientes abertos e ruidosos.
 
 ---
 
@@ -133,21 +133,21 @@ Enquanto o vídeo trafega via RTSP na porta 554, todos os comandos de controle P
 
 ```json
 {
-  "ip": "192.168.1.10",
-  "port": 8899,
-  "user": "admin",
-  "password": "",
-  "quality": "sub",
-  "layout_mode": "vertical",
-  "speed": 0.5,
-  "invert_x": true,
-  "invert_y": false,
-  "always_on_top": false,
-  "start_with_windows": false,
-  "start_minimized": false,
-  "window_width": 960,
-  "window_height": 560,
-  "lang": "pt"
+ "ip": "192.168.1.10",
+ "port": 8899,
+ "user": "admin",
+ "password": "",
+ "quality": "sub",
+ "layout_mode": "vertical",
+ "speed": 0.5,
+ "invert_x": true,
+ "invert_y": false,
+ "always_on_top": false,
+ "start_with_windows": false,
+ "start_minimized": false,
+ "window_width": 960,
+ "window_height": 560,
+ "lang": "pt"
 }
 ```
 
@@ -158,3 +158,14 @@ Enquanto o vídeo trafega via RTSP na porta 554, todos os comandos de controle P
 - **Nunca comitar `config.json`**: O arquivo contém IPs e senhas pessoais e deve permanecer no `.gitignore`.
 - **Use `config.example.json`**: Fornece o modelo limpo para novos usuários.
 - **Limpeza de Cache**: O botão na interface restaura instantaneamente os padrões seguros e remove credenciais salvas.
+
+
+## Limitação Conhecida (Cartão SD Físico)
+- O firmware ICSee `XM535` não expõe o serviço ONVIF `Recording`/`Search`/`Replay` na porta `8899` (`Device doesn't support service: recording`) e mantém a porta DVRIP `34567` fechada. Portanto, o painel **`💾 Gravações`** (`sd_playback_panel.py`) reproduz apenas gravações `.mp4` locais da pasta `Vídeos` (filtradas por prefixo `ICSee` / `Yoosee`).
+
+
+## Arquitetura v2.0.0 (PC + Android)
+- **`yoosee_panel.py`:** Aba Yoosee unificada com PyAV UDP, fila sequencial ONVIF PTZ (porta 5000), inversão 180°, `⇄ PTZ`, zoom `Ctrl + Scroll`, gravação MP4 com duração e áudio ao vivo (`QAudioSink`). Suporta autenticação RTSP via `user`/`password` (URL-encoded).
+- **`sd_playback_panel.py`:** Painel lateral esquerdo **`💾 Gravações`** com filtro por câmera (`ICSee` / `Yoosee`), barra de progresso (seekbar), botão **`📂 Abrir Pasta`** e reprodução `1x` / `2x` / `5x`.
+- **`.gitignore`:** Ignora `config.json`, `config_yoosee.json` e `Capturas/` para não expor credenciais ou fotos locais.
+- **Android APK (`ICYoosee_Viewer_v2.0.0.apk`):** Projeto Jetpack Compose + LibVLC (`CameraConfig.kt`, `PtzController.kt`, `CameraDiscovery.kt`, `MainScreen.kt`), sem credenciais fixas no código, com `allowBackup="false"`, descoberta automática no Wi-Fi, PTZ sequencial com WS-Security Digest, zoom por pinça e controles pareados com o PC.

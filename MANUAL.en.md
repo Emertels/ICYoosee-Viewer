@@ -1,16 +1,16 @@
-# 📖 User Manual - ICSee Desktop Viewer
+# 📖 User Manual - ICYoosee Viewer
 
 <p align="center">
-  <a href="MANUAL.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
+ <a href="MANUAL.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
 </p>
 
-Comprehensive user guide and reference manual for the **ICSee Desktop Viewer** for Xiongmai / ICSee dual-lens security cameras.
+Comprehensive user guide and reference manual for the **ICYoosee Viewer** for Xiongmai / ICSee dual-lens security cameras.
 
 ---
 
 ## 📑 Table of Contents
 1. [System Overview](#1-system-overview)
-2. [Prerequisites & Portable Execution](#2-prerequisites--portable-execution)
+2. [Prerequisites & Execution](#2-prerequisites---execution)
 3. [How to Launch the Application](#3-how-to-launch-the-application)
 4. [Network, User & Password Configuration](#4-network-user--password-configuration)
 5. [Dual-Lens View Modes](#5-dual-lens-view-modes)
@@ -30,7 +30,7 @@ Comprehensive user guide and reference manual for the **ICSee Desktop Viewer** f
 
 ## 1. System Overview
 
-The **ICSee Desktop Viewer** is a high-performance Windows client designed for viewing, recording, and controlling IP security cameras using Xiongmai / ICSee technology. Instead of running clunky web browser plugins or obsolete ActiveX controls, it communicates directly using standard low-latency protocols:
+The **ICYoosee Viewer** is a high-performance Windows client designed for viewing, recording, and controlling IP security cameras using Xiongmai / ICSee technology. Instead of running clunky web browser plugins or obsolete ActiveX controls, it communicates directly using standard low-latency protocols:
 - **ONVIF (Port 8899):** Camera discovery, media profiles, and motorized PTZ steering.
 - **RTSP (Port 554):** Real-time hardware-decoded video streaming.
 - **Sofia NetSDK (Port 34567):** Ultra-fast ~60ms command dispatch, human tracking, LED lighting, and two-way voice intercom.
@@ -39,16 +39,16 @@ The client is optimized for dual-sensor cameras (such as the `XM535_X6E-WEQ_8M`)
 
 ---
 
-## 2. Prerequisites & Portable Execution
+## 2. Prerequisites & Execution
 
 ### System Requirements
 - **Operating System:** Windows 10 or Windows 11 (64-bit).
 - **Network:** PC and camera must be connected to the same local network (Ethernet or Wi-Fi).
 
-### Portable Standalone Version (No Python required)
-1. Download the release archive `ICSee_Viewer_v1.1.0_Portable.zip`.
+### Standalone Version (No Python required)
+1. Download the release archive `ICYoosee Viewer_v1.1.0_.zip`.
 2. Extract the folder to any drive or USB flash drive.
-3. Double-click `ICSee_Viewer.exe`.
+3. Double-click `ICYoosee Viewer.exe`.
 
 ### Running from Source Code (Python Developers)
 - Requires Python 3.10 or higher.
@@ -59,7 +59,7 @@ The client is optimized for dual-sensor cameras (such as the `XM535_X6E-WEQ_8M`)
 
 ## 3. How to Launch the Application
 
-1. **Portable Executable:** Double-click `ICSee_Viewer.exe`.
+1. ** Executable:** Double-click `ICYoosee Viewer.exe`.
 2. **Silent Background Script:** Double-click `Iniciar_Camera.bat`.
 3. **Debug Console Mode:** Double-click `Iniciar_Com_Console.bat` or run `python app.py` in terminal.
 
@@ -75,11 +75,11 @@ The client is optimized for dual-sensor cameras (such as the `XM535_X6E-WEQ_8M`)
 If you set a password in the ICSee mobile app (**Advanced Settings > NVR/IPC > Password**):
 1. Click the **⚙️** (Settings) icon at the top right.
 2. Enter the parameters:
-   - **IP:** Camera local IP (e.g., `192.168.1.100`).
-   - **Port:** `8899`.
-   - **User:** Username (e.g., `admin`).
-   - **Password:** Enter your camera password (use the `👁️` toggle to verify).
-   - **Language:** Select your preferred language (10 native languages supported).
+  - **IP:** Camera local IP (e.g., `192.168.1.100`).
+  - **Port:** `8899`.
+  - **User:** Username (e.g., `admin`).
+  - **Password:** Enter your camera password (use the `👁️` toggle to verify).
+  - **Language:** Select your preferred language (10 native languages supported).
 3. Click **💾 Save and Connect**.
 
 ---
