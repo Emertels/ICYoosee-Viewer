@@ -34,6 +34,11 @@ Um aplicativo moderno, ultraleve e de alto desempenho para **Windows** e **Andro
   - **Android (`PtzController.kt`):** Envia `<tptz:Stop>` nativo para **ICSee** e `Velocity(0,0)` para **Yoosee**, com cabeçalho `SOAPAction`, timeout de `900ms` e coalescência de movimentos pendentes.
 - **Traduções Unificadas (`i18n.py`):** Todos os **10 idiomas** (incluindo Japonês, Mandarim e Coreano) atualizados para **`ICYoosee Viewer v2.1.0`**.
 - **Ícone Oficial no Android:** O **`ICYoosee_Viewer_v2.1.0.apk`** agora usa o **mesmo ícone oficial da versão de Windows** (adaptativo, redondo e todas as densidades `mdpi` a `xxxhdpi`), aparecendo corretamente na instalação e na tela inicial.
+- **Estabilidade, Conexão ICSee e Interface Android (Atualização v2.1.0):**
+  - **Fim dos travamentos / ANR ("não respondendo"):** Todas as chamadas nativas bloqueantes do **LibVLC** (`stop()`, `play()`, criação de `Media`, volume e pausa) foram movidas para uma fila assíncrona em **`Dispatchers.IO`** com `Mutex` e descarte de conexões antigas — alternar abas ou tocar em **`⚙️`** agora é instantâneo.
+  - **Conexão ICSee com senha e fallback automático TCP/UDP:** Credenciais enviadas em formato **raw** compatível com Xiongmai/ICSee (além de fallback automático para URL codificada, `/streamX`, `/onvif1`/`2` e transporte **UDP** com watchdog de `7,5s` se ficar preso em `0%`).
+  - **Descoberta Wi-Fi (`🔍`) mais precisa para Yoosee:** Timeout de verificação ampliado (`650ms` + retry de `800ms`) nas portas `5000` (**Yoosee**), `8899` (**ICSee**) e `34567` (**Sofia**) para evitar que a câmera Yoosee longe do roteador apareça apenas como `RTSP`.
+  - **Área segura da barra de status:** Adicionado `statusBarsPadding()` no topo (e `navigationBarsPadding()` na base) para que **`ICYoosee Viewer`**, **`🔍`**, **`🔄`** e **`⚙️`** não fiquem atrás do relógio, Wi-Fi ou bateria do Android.
 
 ---
 

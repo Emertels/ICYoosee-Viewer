@@ -34,6 +34,11 @@ A modern, lightweight, high-performance client for **Windows** and **Android** d
   - **Android (`PtzController.kt`):** Sends native `<tptz:Stop>` for **ICSee** and `Velocity(0,0)` for **Yoosee**, with `SOAPAction` headers, `900ms` timeout, and pending-move coalescing.
 - **Unified Translations (`i18n.py`):** All **10 languages** (including Japanese, Chinese, and Korean) updated to **`ICYoosee Viewer v2.1.0`**.
 - **Official Android App Icon:** **`ICYoosee_Viewer_v2.1.0.apk`** now ships with the **exact same official icon as the Windows version** (adaptive, round, and all densities `mdpi`–`xxxhdpi`), displaying properly during installation and on the home screen.
+- **Android Stability, ICSee Auth & Safe-Area Fixes (v2.1.0 Update):**
+  - **Fixed ANR / Freezes ("not responding"):** All blocking native **LibVLC** calls (`stop()`, `play()`, `Media` creation, volume, and pause) moved off the Main thread onto a serialized **`Dispatchers.IO`** queue with a `Mutex` and generation cancellation — tab switching and opening **`⚙️`** are now instant.
+  - **ICSee Password Auth & Automatic TCP/UDP Fallback:** Sends raw Xiongmai credentials (matching the working PC format) and automatically cycles through raw/URL-encoded Xiongmai URLs, `/streamX`, `/onvif1`/`2`, and **UDP** transport with a `7.5s` watchdog if stuck at `0%`.
+  - **More Accurate Wi-Fi Discovery (`🔍`) for Yoosee:** Increased TCP probe timeout (`650ms` + `800ms` retry) for ports `5000` (**Yoosee**), `8899` (**ICSee**), and `34567` (**Sofia**) so distant Yoosee cameras are properly labeled instead of falling back to `RTSP`.
+  - **Status Bar Safe Area:** Added `statusBarsPadding()` to the top bar (and `navigationBarsPadding()` to scrollable controls) so **`ICYoosee Viewer`**, **`🔍`**, **`🔄`**, and **`⚙️`** never overlap the Android clock, Wi-Fi, or battery icons.
 
 ---
 
