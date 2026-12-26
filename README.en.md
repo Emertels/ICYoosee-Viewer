@@ -39,6 +39,7 @@ A modern, lightweight, high-performance client for **Windows** and **Android** d
   - **First-Try ICSee Connection + Login Tester (`🔌 Test Login`):** Prioritized standard RTSP **Digest auth (`/stream0` and `/stream1` over TCP)** — proven stable in LibVLC — with automatic UDP and Xiongmai path fallbacks, instant pre-connect auth check (reports `401` immediately if username/password is wrong instead of hanging at `0%`), `autoCorrectEnabled = false` + `trim()` on credential fields, and a **`🔌 Testar Login / Conexão`** button inside settings (`⚙️`).
   - **More Accurate Wi-Fi Discovery (`🔍`) for Yoosee:** Increased TCP probe timeout (`650ms` + `800ms` retry) for ports `5000` (**Yoosee**), `8899` (**ICSee**), and `34567` (**Sofia**) so distant Yoosee cameras are properly labeled instead of falling back to `RTSP`.
   - **Status Bar Safe Area:** Added `statusBarsPadding()` to the top bar (and `navigationBarsPadding()` to scrollable controls) so **`ICYoosee Viewer`**, **`🔍`**, **`🔄`**, and **`⚙️`** never overlap the Android clock, Wi-Fi, or battery icons.
+  - **Fixed Black Video Screen on Android (`TextureView` + surface-ready gate):** `VLCVideoLayout` now renders via **`TextureView` (`textureView = true`)** with `SURFACE_BEST_FIT` and delays `mediaPlayer.play()` until the video surface is attached (`videoSurfaceReady`), eliminating the black screen after connecting and making pinch-to-zoom and `180°` rotation work cleanly in Jetpack Compose.
 
 ---
 

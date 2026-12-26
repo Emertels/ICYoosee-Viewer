@@ -39,6 +39,7 @@ Um aplicativo moderno, ultraleve e de alto desempenho para **Windows** e **Andro
   - **Conexão ICSee de primeira + Teste de Login (`🔌 Testar Login / Conexão`):** Priorizada a URL RTSP com autenticação **Digest (`/stream0` e `/stream1` em TCP)** — formato nativo estável no LibVLC — com fallback automático para UDP e formato Xiongmai, pré-checagem instantânea de login (informa imediatamente `401` se usuário/senha estiverem incorretos em vez de travar em `0%`), `autoCorrectEnabled = false` + `trim()` nos campos de credenciais e botão **`🔌 Testar Login / Conexão`** direto nas configurações (`⚙️`).
   - **Descoberta Wi-Fi (`🔍`) mais precisa para Yoosee:** Timeout de verificação ampliado (`650ms` + retry de `800ms`) nas portas `5000` (**Yoosee**), `8899` (**ICSee**) e `34567` (**Sofia**) para evitar que a câmera Yoosee longe do roteador apareça apenas como `RTSP`.
   - **Área segura da barra de status:** Adicionado `statusBarsPadding()` no topo (e `navigationBarsPadding()` na base) para que **`ICYoosee Viewer`**, **`🔍`**, **`🔄`** e **`⚙️`** não fiquem atrás do relógio, Wi-Fi ou bateria do Android.
+  - **Correção da tela preta no vídeo Android (`TextureView` + superfície pronta):** `VLCVideoLayout` agora renderiza via **`TextureView` (`textureView = true`)** com `SURFACE_BEST_FIT` e o `mediaPlayer.play()` aguarda a superfície ficar pronta (`videoSurfaceReady`), eliminando a tela preta ao conectar e garantindo funcionamento perfeito de zoom, rotação `180°` e rolagem no Jetpack Compose.
 
 ---
 
