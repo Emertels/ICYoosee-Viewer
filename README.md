@@ -1,11 +1,11 @@
-# 📷 ICYoosee Viewer (v2.0.0)
+# 📷 ICYoosee Viewer (v2.1.0)
 
 <p align="center">
  <b>🇧🇷 Português</b> | <a href="README.en.md">🇺🇸 English</a>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v2.0.0-blue.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
-[![Android APK](https://img.shields.io/badge/Android-ICYoosee__Viewer__v2.0.0.apk-3DDC84.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
+[![Release](https://img.shields.io/badge/Release-v2.1.0-blue.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
+[![Android APK](https://img.shields.io/badge/Android-ICYoosee__Viewer__v2.1.0.apk-3DDC84.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![GUI Framework](https://img.shields.io/badge/GUI-PyQt6-green.svg)](https://riverbankcomputing.com/software/pyqt/)
 [![Streaming](https://img.shields.io/badge/Streaming-PyAV%20%2F%20LibVLC%20%2F%20RTSP-orange.svg)](https://opencv.org/)
@@ -22,7 +22,21 @@ Um aplicativo moderno, ultraleve e de alto desempenho para **Windows** e **Andro
 
 ---
 
-## 🚀 Novidades da Versão 2.0.0 (Changelog Completo)
+## 🚀 Novidades da Versão 2.1.0 (Changelog Completo)
+
+### 🔧 Correções & Paridade v2.1.0 (Windows + Android)
+- **Detecção e Conexão de Câmeras Corrigidas (ICSee + Yoosee):**
+  - **Android (`ICYoosee_Viewer_v2.1.0.apk`):** Corrigido o formato de URL RTSP das câmeras **ICSee / Xiongmai** (`rtsp://IP:554/user=..._password=..._channel=0_stream=X.sdp?real_stream`) com **fallback automático** para formato RTSP padrão em caso de erro.
+  - **Auto-seleção de Aba na Busca (`🔍`):** Ao tocar em uma câmera descoberta no Wi-Fi, o app identifica automaticamente se é **Yoosee (porta `5000`)** ou **ICSee (porta `8899`)**, alterna para a aba correta e preenche IP, porta ONVIF e paths de stream.
+  - **Windows (`camera_manager.py`):** `discover_cameras()` agora extrai a porta real do cabeçalho WS-Discovery (`<XAddrs>`) e varre tanto **`8899` (ICSee)** quanto **`5000` (Yoosee)**, rotulando corretamente cada câmera sem confundir Yoosee com ICSee. Timeout de conexão Sofia reduzido para `1.2s`.
+- **PTZ Muito Mais Responsivo (PC + Android):**
+  - **PC (`camera_manager.py` + `yoosee_panel.py`):** Fila sequencial coalescente para **ICSee** e **Yoosee** (descarta comandos antigos pendentes ao mudar de direção ou soltar a seta), cabeçalho `SOAPAction` ONVIF e timeout reduzido (`0.9s` no Yoosee) para parada imediata e sem atrasos.
+  - **Android (`PtzController.kt`):** Envia `<tptz:Stop>` nativo para **ICSee** e `Velocity(0,0)` para **Yoosee**, com cabeçalho `SOAPAction`, timeout de `900ms` e coalescência de movimentos pendentes.
+- **Traduções Unificadas (`i18n.py`):** Todos os **10 idiomas** (incluindo Japonês, Mandarim e Coreano) atualizados para **`ICYoosee Viewer v2.1.0`**.
+
+---
+
+## 🚀 Novidades da Versão 2.0.0 (Histórico)
 
 *(Inclui todas as melhorias da antiga v1.1.0 + a grande unificação v2.0.0)*
 

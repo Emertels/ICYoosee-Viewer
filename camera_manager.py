@@ -11,6 +11,7 @@ import uuid
 import re
 import time
 import json
+import queue
 import threading
 import concurrent.futures
 import sys
@@ -77,7 +78,7 @@ class SofiaClient:
         self._close_socket()
         try:
             s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.settimeout(2.5)
+            s.settimeout(1.2)
             s.connect((self.ip, self.port))
             payload = {
                 "EncryptType": "NONE",
@@ -288,10 +289,15 @@ class CameraManager:
                         data, addr = s.recvfrom(65535)
                         ip = addr[0]
                         if ip not in found_map:
+                            xml_text = data.decode('utf-8', errors='ignore')
+                            port_match = re.search(r'http://[^/:]+:(\d+)/', xml_text)
+                            det_port = int(port_match.group(1)) if port_match else 8899
+                            cam_type = "Yoosee" if det_port == 5000 else "ICSee"
                             found_map[ip] = {
                                 'ip': ip,
-                                'port': 8899,
-                                'name': f"ICSee ({ip})",
+                                'port': det_port,
+                                'name': f"{cam_type} ({ip})",
+                                'type': cam_type.lower(),
                                 'source': 'ONVIF WS-Discovery'
                             }
                     except socket.timeout:
@@ -302,31 +308,39 @@ class CameraManager:
             except Exception:
                 pass
 
-        # 2. Fast TCP probe on port 8899
+        # 2. Fast TCP probe on ports 8899 (ICSee) and 5000 (Yoosee)
         def check_candidate(candidate_ip: str):
-            s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-            s.settimeout(0.2)
-            if s.connect_ex((candidate_ip, 8899)) == 0:
+            for test_port, cam_type in ((8899, "ICSee"), (5000, "Yoosee")):
+                s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+                s.settimeout(0.2)
+                try:
+                    if s.connect_ex((candidate_ip, test_port)) == 0:
+                        s.close()
+                        return candidate_ip, test_port, cam_type
+                except Exception:
+                    pass
                 s.close()
-                return candidate_ip, 8899
-            s.close()
-            return None, None
+            return None, None, None
 
         for subnet in CameraManager.get_local_subnets():
             with concurrent.futures.ThreadPoolExecutor(max_workers=50) as executor:
                 futures = [executor.submit(check_candidate, f"{subnet}{i}") for i in range(1, 255)]
                 for f in concurrent.futures.as_completed(futures):
-                    cand_ip, cand_port = f.result()
+                    cand_ip, cand_port, cam_type = f.result()
                     if cand_ip and cand_ip not in found_map:
                         found_map[cand_ip] = {
                             'ip': cand_ip,
                             'port': cand_port,
-                            'name': f"ICSee ({cand_ip})",
+                            'name': f"{cam_type} ({cand_ip})",
+                            'type': cam_type.lower(),
                             'source': 'IP Scan'
                         }
 
         result = list(found_map.values())
         for cam in result:
+            if cam.get('type') == 'yoosee' or cam.get('port') == 5000:
+                cam['name'] = f"Yoosee ({cam['ip']})"
+                continue
             try:
                 temp_cam = ONVIFCamera(cam['ip'], cam['port'], "admin", "", no_cache=True, wsdl_dir=WSDL_DIR)
                 info = temp_cam.devicemgmt.GetDeviceInformation()
@@ -440,77 +454,83 @@ class CameraManager:
         if token in self.rtsp_urls:
             self.current_profile_token = token
 
+    def _ensure_ptz_worker(self):
+        if getattr(self, "_ptz_worker_started", False):
+            return
+        self._ptz_queue: queue.Queue = queue.Queue()
+        self._ptz_worker_started = True
+
+        def _loop():
+            while True:
+                action, token, vx, vy = self._ptz_queue.get()
+                try:
+                    if not self.ptz_service:
+                        continue
+                    with self._ptz_lock:
+                        if action == "stop":
+                            self.ptz_service.Stop({
+                                'ProfileToken': token,
+                                'PanTilt': True,
+                                'Zoom': True
+                            })
+                            self._is_moving = False
+                        else:
+                            self.ptz_service.ContinuousMove({
+                                'ProfileToken': token,
+                                'Velocity': {'PanTilt': {'x': vx, 'y': vy}}
+                            })
+                            self._is_moving = True
+                except Exception as e:
+                    print(f"[ONVIF PTZ] {action} error: {e}")
+                finally:
+                    self._ptz_queue.task_done()
+
+        threading.Thread(target=_loop, daemon=True).start()
+
+    def _drain_ptz_queue(self):
+        self._ensure_ptz_worker()
+        while not self._ptz_queue.empty():
+            try:
+                self._ptz_queue.get_nowait()
+                self._ptz_queue.task_done()
+            except queue.Empty:
+                break
+
     def ptz_move(self, direction: str, speed: float = 0.5) -> bool:
         """
-        Rotates the camera in the specified direction using ONVIF ContinuousMove.
+        Rotates the camera in the specified direction using a coalesced sequential ONVIF queue.
         Supports 8 directions: up, down, left, right, and diagonals.
         """
         if not self.ptz_service:
             return False
 
         d = direction.lower()
-
         want_left = "left" in d
         want_right = "right" in d
         want_up = "up" in d
         want_down = "down" in d
 
-        # Apply axis inversions
         eff_left = want_right if self.invert_x else want_left
         eff_right = want_left if self.invert_x else want_right
         eff_up = want_down if self.invert_y else want_up
         eff_down = want_up if self.invert_y else want_down
 
-        vx = 0.0
-        vy = 0.0
-        if eff_left:
-            vx = -speed
-        elif eff_right:
-            vx = speed
-
-        if eff_up:
-            vy = speed
-        elif eff_down:
-            vy = -speed
-
+        vx = -speed if eff_left else (speed if eff_right else 0.0)
+        vy = speed if eff_up else (-speed if eff_down else 0.0)
         token = self.current_profile_token or "000"
 
-        def _do_onvif():
-            with self._ptz_lock:
-                try:
-                    self.ptz_service.ContinuousMove({
-                        'ProfileToken': token,
-                        'Velocity': {
-                            'PanTilt': {'x': vx, 'y': vy}
-                        }
-                    })
-                    self._is_moving = True
-                except Exception as e:
-                    print(f"[ONVIF PTZ] Move error: {e}")
-
-        threading.Thread(target=_do_onvif, daemon=True).start()
+        self._drain_ptz_queue()
+        self._ptz_queue.put(("move", token, vx, vy))
         return True
 
     def ptz_stop(self) -> bool:
-        """Halts camera rotation immediately via ONVIF Stop."""
+        """Halts camera rotation immediately via coalesced ONVIF Stop."""
         if not self.ptz_service:
             return False
 
         token = self.current_profile_token or "000"
-
-        def _do_stop():
-            with self._ptz_lock:
-                try:
-                    self.ptz_service.Stop({
-                        'ProfileToken': token,
-                        'PanTilt': True,
-                        'Zoom': True
-                    })
-                except Exception as e:
-                    pass
-                self._is_moving = False
-
-        threading.Thread(target=_do_stop, daemon=True).start()
+        self._drain_ptz_queue()
+        self._ptz_queue.put(("stop", token, 0.0, 0.0))
         return True
 
     def ptz_step(self, direction: str, speed: float = 0.5, duration: float = 0.35):

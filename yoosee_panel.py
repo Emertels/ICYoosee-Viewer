@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
 )
 
 
-def _send_soap_move(ip: str, x: float, y: float, timeout_s: float = None):
+def _send_soap_move(ip: str, x: float, y: float, timeout_s: float = None, onvif_port: int = 5000):
     timeout_tag = f"<tptz:Timeout>PT{timeout_s:.1f}S</tptz:Timeout>" if timeout_s else ""
     envelope = f"""<?xml version="1.0" encoding="utf-8"?>
 <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope" 
@@ -33,22 +33,22 @@ def _send_soap_move(ip: str, x: float, y: float, timeout_s: float = None):
     <tptz:ContinuousMove>
       <tptz:ProfileToken>IPCProfilesToken0</tptz:ProfileToken>
       <tptz:Velocity>
-        <tt:PanTilt x="{x:.1f}" y="{y:.1f}"/>
+        <tt:PanTilt x="{x:.2f}" y="{y:.2f}"/>
       </tptz:Velocity>
       {timeout_tag}
     </tptz:ContinuousMove>
   </soap:Body>
 </soap:Envelope>"""
-    url = f"http://{ip}:5000/onvif/ptz_service"
+    url = f"http://{ip}:{onvif_port}/onvif/ptz_service"
     req = urllib.request.Request(
         url,
         data=envelope.encode("utf-8"),
         headers={
-            "Content-Type": "application/soap+xml; charset=utf-8",
+            "Content-Type": "application/soap+xml; charset=utf-8; action=\"http://www.onvif.org/ver20/ptz/wsdl/ContinuousMove\"",
             "Connection": "close"
         }
     )
-    with urllib.request.urlopen(req, timeout=1.5):
+    with urllib.request.urlopen(req, timeout=0.9):
         pass
 
 
@@ -57,7 +57,7 @@ _ptz_queue: queue.Queue = queue.Queue()
 
 def _ptz_queue_loop():
     while True:
-        ip, direction, speed, timeout_s = _ptz_queue.get()
+        ip, direction, speed, timeout_s, onvif_port = _ptz_queue.get()
         try:
             x, y = 0.0, 0.0
             if direction == "up":
@@ -69,14 +69,14 @@ def _ptz_queue_loop():
             elif direction == "right":
                 x = speed
 
-            _send_soap_move(ip, x, y, timeout_s=timeout_s if direction != "stop" else None)
+            _send_soap_move(ip, x, y, timeout_s=timeout_s if direction != "stop" else None, onvif_port=onvif_port)
 
             if timeout_s and direction != "stop" and timeout_s < 2.0:
                 time.sleep(timeout_s)
                 if _ptz_queue.empty():
-                    _send_soap_move(ip, 0.0, 0.0)
+                    _send_soap_move(ip, 0.0, 0.0, onvif_port=onvif_port)
         except Exception as e:
-            print(f"[Yoosee PTZ] Error sending {direction} to {ip}: {e}")
+            print(f"[Yoosee PTZ] Error sending {direction} to {ip}:{onvif_port}: {e}")
         finally:
             _ptz_queue.task_done()
 
@@ -84,16 +84,15 @@ def _ptz_queue_loop():
 threading.Thread(target=_ptz_queue_loop, daemon=True).start()
 
 
-def send_ptz_command(ip: str, direction: str, speed: float = 0.8, timeout_s: float = None):
-    if direction == "stop":
-        # Clear any pending move commands so stop executes immediately
-        while not _ptz_queue.empty():
-            try:
-                _ptz_queue.get_nowait()
-                _ptz_queue.task_done()
-            except queue.Empty:
-                break
-    _ptz_queue.put((ip, direction, speed, timeout_s))
+def send_ptz_command(ip: str, direction: str, speed: float = 0.8, timeout_s: float = None, onvif_port: int = 5000):
+    # Coalesce pending commands so stop & direction changes are always instantaneous
+    while not _ptz_queue.empty():
+        try:
+            _ptz_queue.get_nowait()
+            _ptz_queue.task_done()
+        except queue.Empty:
+            break
+    _ptz_queue.put((ip, direction, speed, timeout_s, onvif_port))
 
 
 class YooseeVideoThread(QThread):

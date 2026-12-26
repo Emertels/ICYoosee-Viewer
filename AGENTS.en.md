@@ -172,3 +172,10 @@ While video is streamed over RTSP (port 554), all control commands (PTZ, Human T
 - **`sd_playback_panel.py`:** Left-side **`💾 Recordings`** panel filtered per camera (`ICSee` / `Yoosee`), draggable seekbar, **`📂 Open Folder`** button, and `1x` / `2x` / `5x` playback.
 - **`.gitignore`:** Excludes `config.json`, `config_yoosee.json`, and `Capturas/` so no credentials or local captures are committed.
 - **Android APK (`ICYoosee_Viewer_v2.0.0.apk`):** Jetpack Compose + LibVLC app (`CameraConfig.kt`, `PtzController.kt`, `CameraDiscovery.kt`, `MainScreen.kt`) with no hardcoded credentials, `allowBackup="false"`, Wi-Fi auto-discovery, sequential PTZ with WS-Security Digest, pinch-to-zoom, and full PC feature parity.
+
+
+## v2.1.0 Improvements (Discovery, Connection & PTZ)
+- **Fixed Discovery (`camera_manager.py`):** WS-Discovery parses real ONVIF ports from responses and TCP scan covers both `8899` (ICSee) and `5000` (Yoosee).
+- **Coalesced PTZ (PC + Android):** `camera_manager.py`, `yoosee_panel.py`, and `PtzController.kt` drain stale queued moves on direction change/stop, add `SOAPAction` headers, and use lower timeouts (`0.9s`).
+- **Android Xiongmai RTSP + Fallback:** `CameraConfig.kt` builds native `user=..._password=..._channel=0_stream=X.sdp?real_stream` URLs for ICSee, with automatic fallback in `MainScreen.kt` and auto tab switching in `DiscoveryDialog`.
+- **i18n:** All 10 languages unified to `ICYoosee Viewer v2.1.0`.

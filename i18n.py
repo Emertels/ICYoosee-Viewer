@@ -40,16 +40,16 @@ LANGUAGES: List[Tuple[str, str]] = [
 STRINGS: dict[str, dict[str, str]] = {
     # App Title & Headers
     "app_title": {
-        "pt": "ICYoosee Viewer v2.0.0",
-        "en": "ICYoosee Viewer v2.0.0",
-        "es": "ICYoosee Viewer v2.0.0",
-        "fr": "ICYoosee Viewer v2.0.0",
-        "de": "ICYoosee Viewer v2.0.0",
-        "it": "ICYoosee Viewer v2.0.0",
-        "ja": "ICSee デスクトップビューアー v2.0.0",
-        "zh": "ICSee 桌面监控器 v2.0.0",
-        "ru": "ICYoosee Viewer v2.0.0",
-        "ko": "ICSee 데스크톱 뷰어 v2.0.0",
+        "pt": "ICYoosee Viewer v2.1.0",
+        "en": "ICYoosee Viewer v2.1.0",
+        "es": "ICYoosee Viewer v2.1.0",
+        "fr": "ICYoosee Viewer v2.1.0",
+        "de": "ICYoosee Viewer v2.1.0",
+        "it": "ICYoosee Viewer v2.1.0",
+        "ja": "ICYoosee Viewer v2.1.0",
+        "zh": "ICYoosee Viewer v2.1.0",
+        "ru": "ICYoosee Viewer v2.1.0",
+        "ko": "ICYoosee Viewer v2.1.0",
     },
     
     # Top Bar Buttons
