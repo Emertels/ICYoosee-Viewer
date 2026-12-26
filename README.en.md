@@ -33,6 +33,7 @@ A modern, lightweight, high-performance client for **Windows** and **Android** d
   - **PC (`camera_manager.py` + `yoosee_panel.py`):** Coalesced sequential PTZ queue for both **ICSee** and **Yoosee** (drops stale queued moves on direction change/stop), proper `SOAPAction` header, and `0.9s` HTTP timeout on Yoosee for instant stopping.
   - **Android (`PtzController.kt`):** Sends native `<tptz:Stop>` for **ICSee** and `Velocity(0,0)` for **Yoosee**, with `SOAPAction` headers, `900ms` timeout, and pending-move coalescing.
 - **Unified Translations (`i18n.py`):** All **10 languages** (including Japanese, Chinese, and Korean) updated to **`ICYoosee Viewer v2.1.0`**.
+- **Official Android App Icon:** **`ICYoosee_Viewer_v2.1.0.apk`** now ships with the **exact same official icon as the Windows version** (adaptive, round, and all densities `mdpi`–`xxxhdpi`), displaying properly during installation and on the home screen.
 
 ---
 

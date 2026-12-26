@@ -33,6 +33,7 @@ Um aplicativo moderno, ultraleve e de alto desempenho para **Windows** e **Andro
   - **PC (`camera_manager.py` + `yoosee_panel.py`):** Fila sequencial coalescente para **ICSee** e **Yoosee** (descarta comandos antigos pendentes ao mudar de direção ou soltar a seta), cabeçalho `SOAPAction` ONVIF e timeout reduzido (`0.9s` no Yoosee) para parada imediata e sem atrasos.
   - **Android (`PtzController.kt`):** Envia `<tptz:Stop>` nativo para **ICSee** e `Velocity(0,0)` para **Yoosee**, com cabeçalho `SOAPAction`, timeout de `900ms` e coalescência de movimentos pendentes.
 - **Traduções Unificadas (`i18n.py`):** Todos os **10 idiomas** (incluindo Japonês, Mandarim e Coreano) atualizados para **`ICYoosee Viewer v2.1.0`**.
+- **Ícone Oficial no Android:** O **`ICYoosee_Viewer_v2.1.0.apk`** agora usa o **mesmo ícone oficial da versão de Windows** (adaptativo, redondo e todas as densidades `mdpi` a `xxxhdpi`), aparecendo corretamente na instalação e na tela inicial.
 
 ---
 
