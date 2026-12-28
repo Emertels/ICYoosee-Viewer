@@ -11,7 +11,7 @@
 [![Streaming](https://img.shields.io/badge/Streaming-PyAV%20%2F%20LibVLC%20%2F%20RTSP-orange.svg)](https://opencv.org/)
 [![Recording](https://img.shields.io/badge/Recording-Universal%20MP4-red.svg)](https://en.wikipedia.org/wiki/MP4_file_format)
 [![Gamepad Support](https://img.shields.io/badge/Gamepad-DualSense%20%7C%20Xbox-purple.svg)](https://github.com/pygame-community/pygame-ce)
-[![i18n](https://img.shields.io/badge/i18n-10%20Idiomas-success.svg)](#-suporte-a-10-idiomas-nativos)
+[![i18n](https://img.shields.io/badge/i18n-10%20Idiomas-success.svg)](#-principais-funcionalidades)
 [![Build](https://img.shields.io/badge/Build-EXE%20%2B%20APK-blueviolet.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
 [![License](https://img.shields.io/badge/License-MIT-brightgreen.svg)](LICENSE)
 [![OS](https://img.shields.io/badge/OS-Windows%2010%2F11%20%7C%20Android-0078D6.svg)](https://www.microsoft.com/windows)
@@ -151,7 +151,7 @@ Um aplicativo moderno, ultraleve e de alto desempenho para **Windows** e **Andro
 
 ## 🚀 Instalação e Execução
 
-### Opção 1: Usando a Versão (Recomendado para Usuários)
+### Opção 1: Usando a Versão Portátil (Recomendado para Usuários)
 1. Baixe ou acesse a pasta da versão (`dist/ICYoosee Viewer/` ou `ICYoosee Viewer_Portatil`).
 2. Dê um duplo clique em `ICYoosee Viewer.exe`.
 3. Pronto! Não requer instalação de Python, bibliotecas ou dependências.
