@@ -1,13 +1,16 @@
 """
-Local Recordings Playback Panel for ICYoosee Viewer.
-Supports listing recordings filtered by camera, Play/Pause/Stop,
-draggable Seekbar with timestamp, Open Folder button, and 1x / 2x / 5x fast-forward playback.
+Local Recordings Playback Panel for ICYoosee Viewer (v2.2.0).
+Features:
+- Case-insensitive substring filter so BOTH 'Gravacao_ICSee_*.mp4' and 'ICSee_*.mp4' appear accurately.
+- Lazy cv2 import so app startup stays fast.
+- Full 10-language i18n reactivity via register_listener / unregister_listener.
+- Draggable Seekbar with timestamp, Open Folder button, and 1x / 2x / 5x playback.
 """
 
 import os
 import subprocess
 import sys
-import cv2
+from datetime import datetime
 from pathlib import Path
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage
@@ -15,6 +18,7 @@ from PyQt6.QtWidgets import (
     QFrame, QVBoxLayout, QHBoxLayout, QLabel, QPushButton,
     QListWidget, QListWidgetItem, QSlider
 )
+from i18n import tr, register_listener, unregister_listener
 
 
 def _format_time(seconds: float) -> str:
@@ -32,9 +36,9 @@ class SDPlaybackPanel(QFrame):
 
     def __init__(self, parent=None, prefix_filter: str = ""):
         super().__init__(parent)
-        self.prefix_filter = prefix_filter
+        self.prefix_filter = prefix_filter.strip()
         self.setStyleSheet("background-color: #162032; border-right: 1px solid #334155;")
-        self.setFixedWidth(275)
+        self.setFixedWidth(280)
 
         self.cap = None
         self.is_playing = False
@@ -48,6 +52,8 @@ class SDPlaybackPanel(QFrame):
         self.timer.timeout.connect(self._next_frame)
 
         self._init_ui()
+        register_listener(self.update_ui_texts)
+        self.update_ui_texts()
         self.refresh_list()
 
     def _init_ui(self):
@@ -56,22 +62,20 @@ class SDPlaybackPanel(QFrame):
         layout.setSpacing(8)
 
         hdr_row = QHBoxLayout()
-        lbl_title = QLabel("💾 Gravações")
-        lbl_title.setStyleSheet("font-size: 13px; font-weight: bold; color: #38bdf8; border: none;")
-        hdr_row.addWidget(lbl_title)
+        self.lbl_title = QLabel()
+        self.lbl_title.setStyleSheet("font-size: 13px; font-weight: bold; color: #38bdf8; border: none;")
+        hdr_row.addWidget(self.lbl_title)
         hdr_row.addStretch()
 
-        btn_folder = QPushButton("📂")
-        btn_folder.setFixedSize(28, 26)
-        btn_folder.setToolTip("Abrir pasta Vídeos")
-        btn_folder.clicked.connect(self._open_videos_folder)
-        hdr_row.addWidget(btn_folder)
+        self.btn_folder = QPushButton("📂")
+        self.btn_folder.setFixedSize(28, 26)
+        self.btn_folder.clicked.connect(self._open_videos_folder)
+        hdr_row.addWidget(self.btn_folder)
 
-        btn_ref = QPushButton("🔄")
-        btn_ref.setFixedSize(28, 26)
-        btn_ref.setToolTip("Atualizar lista de gravações")
-        btn_ref.clicked.connect(self.refresh_list)
-        hdr_row.addWidget(btn_ref)
+        self.btn_ref = QPushButton("🔄")
+        self.btn_ref.setFixedSize(28, 26)
+        self.btn_ref.clicked.connect(self.refresh_list)
+        hdr_row.addWidget(self.btn_ref)
         layout.addLayout(hdr_row)
 
         self.list_widget = QListWidget()
@@ -86,7 +90,6 @@ class SDPlaybackPanel(QFrame):
         self.list_widget.itemDoubleClicked.connect(self._on_item_double_clicked)
         layout.addWidget(self.list_widget, 1)
 
-        # Seekbar + time label
         self.seek_slider = QSlider(Qt.Orientation.Horizontal)
         self.seek_slider.setMinimum(0)
         self.seek_slider.setMaximum(0)
@@ -100,22 +103,19 @@ class SDPlaybackPanel(QFrame):
         self.seek_slider.sliderReleased.connect(self._on_seek_released)
         layout.addWidget(self.seek_slider)
 
-        self.lbl_info = QLabel("Selecione uma gravação (2 cliques)")
+        self.lbl_info = QLabel()
         self.lbl_info.setStyleSheet("font-size: 11px; color: #94a3b8; border: none;")
         self.lbl_info.setWordWrap(True)
         layout.addWidget(self.lbl_info)
 
-        # Playback Controls
         ctrl_row = QHBoxLayout()
         ctrl_row.setSpacing(4)
         self.btn_play = QPushButton("▶")
-        self.btn_play.setToolTip("Reproduzir / Pausar")
         self.btn_play.clicked.connect(self.toggle_play)
         ctrl_row.addWidget(self.btn_play)
 
         self.btn_stop = QPushButton("⏹")
-        self.btn_stop.setToolTip("Parar e voltar ao Ao Vivo")
-        self.btn_stop.clicked.connect(self.stop_playback)
+        self.btn_stop.clicked.connect(lambda: self.stop_playback(emit_signal=True))
         ctrl_row.addWidget(self.btn_stop)
 
         self.btn_1x = QPushButton("1x")
@@ -131,7 +131,6 @@ class SDPlaybackPanel(QFrame):
 
         self.btn_5x = QPushButton("⏩ 5x")
         self.btn_5x.setCheckable(True)
-        self.btn_5x.setToolTip("Avançar 5x mais rápido")
         self.btn_5x.clicked.connect(lambda: self.set_speed(5))
         ctrl_row.addWidget(self.btn_5x)
 
@@ -145,6 +144,16 @@ class SDPlaybackPanel(QFrame):
 
         layout.addLayout(ctrl_row)
 
+    def update_ui_texts(self):
+        self.lbl_title.setText(tr("btn_recordings", "💾 Gravações"))
+        self.btn_folder.setToolTip(tr("sd_open_folder", "Abrir pasta Vídeos"))
+        self.btn_ref.setToolTip(tr("sd_refresh", "Atualizar lista de gravações"))
+        self.btn_play.setToolTip(tr("sd_play_tip", "Reproduzir / Pausar"))
+        self.btn_stop.setToolTip(tr("sd_stop_tip", "Parar e voltar ao Ao Vivo"))
+        self.btn_5x.setToolTip(tr("sd_5x_tip", "Avançar 5x mais rápido"))
+        if not self.is_playing and self.cap is None:
+            self.lbl_info.setText(tr("sd_hint", "Selecione uma gravação (2 cliques)"))
+
     def _open_videos_folder(self):
         videos_dir = Path.home() / "Videos"
         videos_dir.mkdir(exist_ok=True)
@@ -154,7 +163,7 @@ class SDPlaybackPanel(QFrame):
             else:
                 subprocess.Popen(["xdg-open", str(videos_dir)])
         except Exception as e:
-            self.lbl_info.setText(f"⚠️ Erro ao abrir pasta: {e}")
+            self.lbl_info.setText(f"⚠️ {e}")
 
     def refresh_list(self):
         self.list_widget.clear()
@@ -163,16 +172,20 @@ class SDPlaybackPanel(QFrame):
             return
         files = sorted(videos_dir.glob("*.mp4"), key=lambda p: p.stat().st_mtime, reverse=True)
         if self.prefix_filter:
-            files = [f for f in files if f.name.lower().startswith(self.prefix_filter.lower())]
+            needle = self.prefix_filter.lower()
+            # Substring match catches both "Gravacao_ICSee_..." and "ICSee_..." / "Yoosee_..."
+            files = [f for f in files if needle in f.name.lower()]
         if not files:
-            msg = f"Nenhuma gravação ({self.prefix_filter}) encontrada" if self.prefix_filter else "Nenhuma gravação encontrada"
-            item = QListWidgetItem(msg)
+            empty_txt = tr("sd_empty", "Nenhuma gravação encontrada ({name})").replace("{name}", self.prefix_filter or "MP4")
+            item = QListWidgetItem(empty_txt)
             item.setFlags(Qt.ItemFlag.NoItemFlags)
             self.list_widget.addItem(item)
             return
-        for f in files[:100]:
-            size_mb = f.stat().st_size / (1024 * 1024)
-            item = QListWidgetItem(f"🎬 {f.name} ({size_mb:.1f} MB)")
+        for f in files[:120]:
+            st = f.stat()
+            size_mb = st.st_size / (1024 * 1024)
+            dt_str = datetime.fromtimestamp(st.st_mtime).strftime("%d/%m %H:%M")
+            item = QListWidgetItem(f"🎬 {f.name}\n     {dt_str} • {size_mb:.1f} MB")
             item.setData(Qt.ItemDataRole.UserRole, str(f))
             self.list_widget.addItem(item)
 
@@ -182,6 +195,7 @@ class SDPlaybackPanel(QFrame):
             self.start_file(path)
 
     def start_file(self, path: str):
+        import cv2
         self.stop_playback(emit_signal=False)
         self.cap = cv2.VideoCapture(path)
         if not self.cap.isOpened():
@@ -189,6 +203,8 @@ class SDPlaybackPanel(QFrame):
             self.lbl_info.setText("⚠️ Erro ao abrir arquivo")
             return
         self.fps = self.cap.get(cv2.CAP_PROP_FPS) or 20.0
+        if self.fps <= 1.0 or self.fps > 120.0:
+            self.fps = 20.0
         self.total_frames = max(0, int(self.cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0))
         self.current_frame_idx = 0
         self.seek_slider.setMaximum(max(0, self.total_frames - 1))
@@ -206,9 +222,11 @@ class SDPlaybackPanel(QFrame):
         self._seeking = False
         if self.cap and self.total_frames > 0:
             target = self.seek_slider.value()
-            self.cap.set(cv2.CAP_PROP_POS_FRAMES, target)
+            self.cap.set(1, target)  # cv2.CAP_PROP_POS_FRAMES == 1
             self.current_frame_idx = target
             self._update_time_label()
+            if not self.is_playing:
+                self._read_and_emit_current()
 
     def _update_time_label(self):
         cur_s = self.current_frame_idx / self.fps if self.fps > 0 else 0
@@ -250,9 +268,20 @@ class SDPlaybackPanel(QFrame):
         self.seek_slider.setEnabled(False)
         self.total_frames = 0
         self.current_frame_idx = 0
-        self.lbl_info.setText("Selecione uma gravação (2 cliques)")
+        self.lbl_info.setText(tr("sd_hint", "Selecione uma gravação (2 cliques)"))
         if emit_signal:
             self.playback_stopped.emit()
+
+    def _read_and_emit_current(self) -> bool:
+        import cv2
+        ret, frame = self.cap.read()
+        if not ret or frame is None:
+            return False
+        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+        h, w, _ = rgb.shape
+        q_img = QImage(rgb.data, w, h, 3 * w, QImage.Format.Format_RGB888).copy()
+        self.frame_ready.emit(q_img, w, h)
+        return True
 
     def _next_frame(self):
         if not self.cap or not self.is_playing:
@@ -260,9 +289,8 @@ class SDPlaybackPanel(QFrame):
         for _ in range(max(0, self.speed_mult - 1)):
             self.cap.grab()
             self.current_frame_idx += 1
-        ret, frame = self.cap.read()
-        if not ret:
-            self.stop_playback()
+        if not self._read_and_emit_current():
+            self.stop_playback(emit_signal=True)
             return
         self.current_frame_idx += 1
         if not self._seeking and self.total_frames > 0:
@@ -270,11 +298,8 @@ class SDPlaybackPanel(QFrame):
             self.seek_slider.setValue(min(self.current_frame_idx, self.total_frames - 1))
             self.seek_slider.blockSignals(False)
         self._update_time_label()
-        rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        h, w, _ = rgb.shape
-        q_img = QImage(rgb.data, w, h, 3 * w, QImage.Format.Format_RGB888).copy()
-        self.frame_ready.emit(q_img, w, h)
 
     def closeEvent(self, event):
+        unregister_listener(self.update_ui_texts)
         self.stop_playback(emit_signal=False)
         super().closeEvent(event)

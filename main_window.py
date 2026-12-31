@@ -21,7 +21,6 @@ import queue
 from pathlib import Path
 from typing import Optional
 
-import cv2
 import numpy as np
 
 from PyQt6.QtCore import Qt, QTimer, QSize, QPoint, QRect, pyqtSlot, QThread, pyqtSignal, QPointF
@@ -74,7 +73,12 @@ def set_windows_autostart(enable: bool, minimized: bool = False):
             0,
             winreg.KEY_SET_VALUE | winreg.KEY_QUERY_VALUE
         )
-        val_name = "ICSeeViewer"
+        val_name = "ICYooseeViewer"
+        # Clean legacy registry entry from v1.x
+        try:
+            winreg.DeleteValue(key, "ICSeeViewer")
+        except FileNotFoundError:
+            pass
         if enable:
             if getattr(sys, "frozen", False):
                 cmd = f'"{sys.executable}"' + (" --minimized" if minimized else "")
@@ -148,6 +152,7 @@ class VideoRecorder(QThread):
         self._running = False
 
     def run(self):
+        import cv2
         self._running = True
         try:
             fourcc = cv2.VideoWriter_fourcc(*'mp4v')
@@ -571,10 +576,11 @@ class VideoWidget(QWidget):
         painter.fillRect(self.rect(), QColor("#090d16"))
 
         if self.display_pixmap and not self.display_pixmap.isNull():
+            t_mode = Qt.TransformationMode.FastTransformation if self.drag_start_pos is not None else Qt.TransformationMode.SmoothTransformation
             scaled = self.display_pixmap.scaled(
                 self.size(),
                 Qt.AspectRatioMode.KeepAspectRatio,
-                Qt.TransformationMode.SmoothTransformation
+                t_mode
             )
             x = (self.width() - scaled.width()) // 2
             y = (self.height() - scaled.height()) // 2
@@ -746,7 +752,7 @@ class VideoWidget(QWidget):
 
 
 class ConnectWorker(QThread):
-    finished = pyqtSignal(bool, str)
+    finished = pyqtSignal(bool, str, bool, str)  # ok, ip, is_auto_tracking, light_mode
 
     def __init__(self, cam_mgr: CameraManager, ip: str, port: int, user: str, password: str):
         super().__init__()
@@ -758,7 +764,18 @@ class ConnectWorker(QThread):
 
     def run(self):
         ok = self.cam_mgr.connect(self.ip, self.port, self.user, self.password)
-        self.finished.emit(ok, self.ip)
+        is_track = False
+        light_mode = "night"
+        if ok and self.cam_mgr.sofia_available:
+            try:
+                is_track = self.cam_mgr.get_auto_tracking()
+            except Exception:
+                pass
+            try:
+                light_mode = self.cam_mgr.get_light_mode()
+            except Exception:
+                pass
+        self.finished.emit(ok, self.ip, is_track, light_mode)
 
 
 class DiscoveryWorker(QThread):
@@ -1384,7 +1401,6 @@ class MainWindow(QMainWindow):
 
         self.init_ui()
         self.apply_theme()
-        self.init_gamepad()
         register_listener(self.update_ui_texts)
         self.update_ui_texts()
 
@@ -1399,8 +1415,10 @@ class MainWindow(QMainWindow):
         self.watchdog_timer.timeout.connect(self._check_stream_health)
         self.watchdog_timer.start()
 
-        QTimer.singleShot(100, lambda: apply_windows_dark_titlebar(self))
-        QTimer.singleShot(150, self.auto_start)
+        QTimer.singleShot(80, lambda: apply_windows_dark_titlebar(self))
+        QTimer.singleShot(100, self.auto_start)
+        # Defer pygame/SDL gamepad initialization so startup stays instant
+        QTimer.singleShot(1200, self.init_gamepad)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -1447,8 +1465,20 @@ class MainWindow(QMainWindow):
             self.talk_worker.stop()
         if self.gamepad_worker:
             self.gamepad_worker.stop_worker()
+        if hasattr(self, "yoosee_panel") and self.yoosee_panel:
+            self.yoosee_panel.close()
         self.cam_mgr.ptz_stop()
         event.accept()
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        # Prevent stuck PTZ movement if user Alt+Tabs while holding an arrow key
+        if event.type() == event.Type.ActivationChange and not self.isActiveWindow():
+            if self.active_keys:
+                self.active_keys.clear()
+                self._update_keyboard_ptz()
+            if hasattr(self, "yoosee_panel") and self.yoosee_panel:
+                self.yoosee_panel.ptz_stop()
 
     def load_config(self) -> dict:
         if CONFIG_FILE.exists():
@@ -1471,8 +1501,8 @@ class MainWindow(QMainWindow):
 
     def open_general_settings_dialog(self):
         dlg = QDialog(self)
-        dlg.setWindowTitle("Configurações Gerais - ICYoosee Viewer")
-        dlg.setMinimumWidth(360)
+        dlg.setWindowTitle(f"{tr('btn_general', '⚙️ Geral')} - {tr('app_title', 'ICYoosee Viewer v2.2.0')}")
+        dlg.setMinimumWidth(380)
         dlg.setStyleSheet("""
             QDialog { background-color: #0f172a; color: #f8fafc; }
             QLabel { color: #f8fafc; font-size: 13px; }
@@ -1487,54 +1517,72 @@ class MainWindow(QMainWindow):
         layout.setSpacing(14)
         layout.setContentsMargins(18, 18, 18, 18)
 
-        lbl_title = QLabel("⚙️ Configurações Gerais do Aplicativo")
+        lbl_title = QLabel(tr("gen_title", "⚙️ Configurações Gerais do Aplicativo"))
         lbl_title.setStyleSheet("font-size: 15px; font-weight: bold; color: #38bdf8;")
         layout.addWidget(lbl_title)
 
-        chk_win = QCheckBox("Iniciar com o Windows")
+        chk_win = QCheckBox(tr("chk_autostart", "Iniciar com o Windows"))
         chk_win.setChecked(self.config.get("start_with_windows", False))
+
         def _on_win_toggled(checked):
             self.config["start_with_windows"] = checked
             if hasattr(self, "chk_autostart"):
+                self.chk_autostart.blockSignals(True)
                 self.chk_autostart.setChecked(checked)
+                self.chk_autostart.blockSignals(False)
             self.save_config()
+            set_windows_autostart(checked, self.config.get("start_minimized", False))
+
         chk_win.toggled.connect(_on_win_toggled)
         layout.addWidget(chk_win)
 
-        chk_min = QCheckBox("Iniciar Minimizado")
+        chk_min = QCheckBox(tr("chk_start_minimized", "Iniciar Minimizado"))
         chk_min.setChecked(self.config.get("start_minimized", False))
+
         def _on_min_toggled(checked):
             self.config["start_minimized"] = checked
             if hasattr(self, "chk_start_minimized"):
+                self.chk_start_minimized.blockSignals(True)
                 self.chk_start_minimized.setChecked(checked)
+                self.chk_start_minimized.blockSignals(False)
             self.save_config()
+            set_windows_autostart(self.config.get("start_with_windows", False), checked)
+
         chk_min.toggled.connect(_on_min_toggled)
         layout.addWidget(chk_min)
 
         lang_row = QHBoxLayout()
-        lang_row.addWidget(QLabel("🌐 Idioma:"))
+        lbl_lang_g = QLabel(tr("lbl_language", "🌐 Idioma:"))
+        lang_row.addWidget(lbl_lang_g)
         combo_lang_gen = QComboBox()
         if hasattr(self, "combo_lang"):
             for i in range(self.combo_lang.count()):
                 combo_lang_gen.addItem(self.combo_lang.itemText(i), self.combo_lang.itemData(i))
             combo_lang_gen.setCurrentIndex(self.combo_lang.currentIndex())
+
         def _on_lang_changed(idx):
             code = combo_lang_gen.itemData(idx)
             if code:
-                self.config["lang"] = code
                 if hasattr(self, "combo_lang"):
                     self.combo_lang.blockSignals(True)
                     self.combo_lang.setCurrentIndex(idx)
                     self.combo_lang.blockSignals(False)
                 self.on_language_changed(idx)
-                self.save_config()
+                # Refresh this open dialog live in the newly chosen language!
+                dlg.setWindowTitle(f"{tr('btn_general', '⚙️ Geral')} - {tr('app_title', 'ICYoosee Viewer v2.2.0')}")
+                lbl_title.setText(tr("gen_title", "⚙️ Configurações Gerais do Aplicativo"))
+                chk_win.setText(tr("chk_autostart", "Iniciar com o Windows"))
+                chk_min.setText(tr("chk_start_minimized", "Iniciar Minimizado"))
+                lbl_lang_g.setText(tr("lbl_language", "🌐 Idioma:"))
+                btn_tips_gen.setText(tr("btn_tips", "🎮 Dicas"))
+
         combo_lang_gen.currentIndexChanged.connect(_on_lang_changed)
         lang_row.addWidget(combo_lang_gen)
         layout.addLayout(lang_row)
 
         def _open_tips_modal():
             tips_dlg = QDialog(dlg)
-            tips_dlg.setWindowTitle("🎮 Guia Rápido de Controles e Atalhos - ICYoosee Viewer")
+            tips_dlg.setWindowTitle(f"{tr('tips_title')} - {tr('app_title')}")
             tips_dlg.setMinimumWidth(820)
             tips_dlg.setStyleSheet("""
                 QDialog { background-color: #0f172a; color: #f8fafc; }
@@ -1547,7 +1595,7 @@ class MainWindow(QMainWindow):
             tl.setSpacing(12)
             tl.setContentsMargins(18, 18, 18, 18)
 
-            hdr = QLabel("🎮 Guia Rápido de Controles e Atalhos")
+            hdr = QLabel(tr("tips_title"))
             hdr.setStyleSheet("font-size: 16px; font-weight: bold; color: #38bdf8;")
             tl.addWidget(hdr)
 
@@ -1557,61 +1605,65 @@ class MainWindow(QMainWindow):
             left_card = QFrame()
             left_card.setObjectName("tipCard")
             ll = QVBoxLayout(left_card)
-            lbl_pad_hdr = QLabel("🎮 Controles DualSense (PS5/PS4) e Xbox")
+            lbl_pad_hdr = QLabel(tr("tips_gamepad_title"))
             lbl_pad_hdr.setStyleSheet("font-size: 13px; font-weight: bold; color: #38bdf8;")
             ll.addWidget(lbl_pad_hdr)
-            lbl_pad = QLabel(
-                "🕹️ <b>Analógico / D-Pad:</b> Girar câmera (velocidade analógica)<br>"
-                "⏸️ <b>Círculo (◯) / B:</b> Pausar / Retomar Câmera<br>"
-                "🔍 <b>Gatilho L2 / LT:</b> Ampliar / Restaurar Câmera Superior (ICSee)<br>"
-                "🔍 <b>Gatilho R2 / RT:</b> Ampliar / Restaurar Câmera Inferior (ICSee)<br>"
-                "📸 <b>Triângulo (△) / Y:</b> Captura instantânea (pasta Imagens)<br>"
-                "📐 <b>Quadrado (□) / X:</b> Alternar Normal ↔ Lado a Lado<br>"
-                "⚡ <b>Botão L1 / LB:</b> Ativar modo SD Fluido<br>"
-                "🌟 <b>Botão R1 / RB:</b> Ativar modo Ultra HD"
-            )
-            lbl_pad.setWordWrap(True)
-            ll.addWidget(lbl_pad)
+            for key in ("tips_gp_stick", "tips_gp_pause", "tips_gp_l2", "tips_gp_r2", "tips_gp_photo", "tips_gp_mode", "tips_gp_l1", "tips_gp_r1"):
+                l = QLabel(tr(key))
+                l.setWordWrap(True)
+                ll.addWidget(l)
             cols.addWidget(left_card, 1)
 
             right_card = QFrame()
             right_card.setObjectName("tipCard")
             rl = QVBoxLayout(right_card)
-            lbl_kb_hdr = QLabel("⌨️ Teclado e Mouse")
+            lbl_kb_hdr = QLabel(tr("tips_kb_title"))
             lbl_kb_hdr.setStyleSheet("font-size: 13px; font-weight: bold; color: #38bdf8;")
             rl.addWidget(lbl_kb_hdr)
-            lbl_kb = QLabel(
-                "🖱️ <b>Dois cliques no vídeo:</b> Tela cheia / Ampliar lente<br>"
-                "🔍 <b>Ctrl + Scroll do Mouse:</b> Zoom digital suave (arraste para mover)<br>"
-                "⬆️⬇️⬅️➡️ <b>Setas do Teclado:</b> Girar câmera PTZ<br>"
-                "⏸️ <b>Barra de Espaço:</b> Pausar / Retomar Câmera<br>"
-                "📸 <b>Tecla S:</b> Captura instantânea em 1 clique<br>"
-                "🎥 <b>Tecla R:</b> Iniciar / Parar gravação de vídeo MP4<br>"
-                "📌 <b>Tecla T:</b> Fixar janela sempre no topo<br>"
-                "🖥️ <b>Tecla F11:</b> Alternar modo Tela Cheia"
-            )
-            lbl_kb.setWordWrap(True)
-            rl.addWidget(lbl_kb)
+            for key in ("tips_kb_click", "tips_kb_zoom", "tips_kb_arrows", "tips_kb_space", "tips_kb_s", "tips_kb_r", "tips_kb_t", "tips_kb_f11"):
+                l = QLabel(tr(key))
+                l.setWordWrap(True)
+                rl.addWidget(l)
             cols.addWidget(right_card, 1)
 
             tl.addLayout(cols)
 
-            btn_ok = QPushButton("✕ Fechar")
+            btn_ok = QPushButton(tr("tips_close", "✕ Fechar"))
             btn_ok.clicked.connect(tips_dlg.accept)
             tl.addWidget(btn_ok, alignment=Qt.AlignmentFlag.AlignRight)
             tips_dlg.exec()
 
-        btn_tips_gen = QPushButton("🎮 Dicas e Atalhos")
+        btn_row = QHBoxLayout()
+        btn_tips_gen = QPushButton(tr("btn_tips", "🎮 Dicas"))
         btn_tips_gen.setStyleSheet("background-color: #334155; color: #f8fafc;")
         btn_tips_gen.clicked.connect(_open_tips_modal)
-        layout.addWidget(btn_tips_gen, alignment=Qt.AlignmentFlag.AlignLeft)
+        btn_row.addWidget(btn_tips_gen)
+        btn_row.addStretch()
+        lbl_ver = QLabel("v2.2.0")
+        lbl_ver.setStyleSheet("color: #64748b; font-size: 11px; font-weight: bold;")
+        btn_row.addWidget(lbl_ver)
+        layout.addLayout(btn_row)
 
         dlg.exec()
+
+    def _on_tab_changed(self, index: int):
+        is_yoosee = (index == 1)
+        if hasattr(self, "yoosee_panel") and self.yoosee_panel:
+            self.yoosee_panel.set_tab_active(is_yoosee)
+        if self.worker:
+            self.worker.set_skip_render(is_yoosee)
+        if is_yoosee:
+            self.active_keys.clear()
+            self.cam_mgr.ptz_stop()
+        else:
+            if hasattr(self, "yoosee_panel") and self.yoosee_panel:
+                self.yoosee_panel.ptz_stop()
 
     def toggle_recordings_panel(self, checked: bool):
         if not hasattr(self, "sd_panel"):
             from sd_playback_panel import SDPlaybackPanel
-            self.sd_panel = SDPlaybackPanel(self, prefix_filter="ICSee")
+            # Substring "icsee" matches both "Gravacao_ICSee_*.mp4" and "ICSee_*.mp4"
+            self.sd_panel = SDPlaybackPanel(self, prefix_filter="icsee")
             self.sd_panel.frame_ready.connect(self._on_sd_frame)
             self.sd_panel.playback_stopped.connect(self._on_sd_stopped)
             self.video_widget.parentWidget().layout().insertWidget(0, self.sd_panel)
@@ -1652,8 +1704,9 @@ class MainWindow(QMainWindow):
         main_widget = QWidget()
         self.tabs.addTab(main_widget, "📹 ICSee")
 
-        self.yoosee_panel = YooseePanel(Path(self.base_dir) if hasattr(self, 'base_dir') else Path(__file__).resolve().parent)
+        self.yoosee_panel = YooseePanel(APP_DIR)
         self.tabs.addTab(self.yoosee_panel, "📷 Yoosee")
+        self.tabs.currentChanged.connect(self._on_tab_changed)
 
         self.btn_general_settings = QPushButton("⚙️ Geral")
         self.btn_general_settings.setStyleSheet("""
@@ -1933,6 +1986,12 @@ class MainWindow(QMainWindow):
         self.btn_reset_cache.setToolTip("Limpar Dados / Cache:\nApaga todas as credenciais salvas, histórico e restaura os padrões limpos.")
         self.btn_reset_cache.clicked.connect(self.prompt_reset_cache)
         row2.addWidget(self.btn_reset_cache)
+
+        self.btn_test_icsee = QPushButton(tr("btn_test_conn", "🔌 Testar"))
+        self.btn_test_icsee.setStyleSheet("background-color: #334155; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 5px; padding: 5px 10px; font-weight: bold;")
+        self.btn_test_icsee.setToolTip(tr("tip_test_conn", "Testar login e conexão RTSP com a câmera"))
+        self.btn_test_icsee.clicked.connect(self.test_icsee_connection)
+        row2.addWidget(self.btn_test_icsee)
 
         self.btn_apply = QPushButton(tr("btn_save_connect", "💾 Salvar e Conectar"))
         self.btn_apply.setObjectName("primaryButton")
@@ -2488,21 +2547,32 @@ class MainWindow(QMainWindow):
 
     def auto_start(self):
         saved_ip = self.config.get("ip", "192.168.1.10")
+        port = int(self.config.get("port", 8899))
         user = self.config.get("user", "admin")
         pwd = self.config.get("password", "")
-        
-        full_label = f"Câmera ({saved_ip})"
-        self.combo_cams.addItem(full_label, saved_ip)
+
+        full_label = f"ICSee ({saved_ip})"
+        self.combo_cams.clear()
+        self.combo_cams.addItem(full_label, {"ip": saved_ip, "port": port, "type": "icsee"})
         self.combo_cams.setToolTip(full_label)
-        self.connect_to_camera(saved_ip, self.config.get("port", 8899), user, pwd)
-        QTimer.singleShot(2500, self.run_discovery)
+
+        # Start RTSP stream immediately in parallel with Sofia/ONVIF metadata (instant first frame!)
+        self.cam_mgr.configure_credentials(saved_ip, port, user, pwd)
+        quality = self.config.get("quality", "sub")
+        token = self.cam_mgr.get_token_for_quality(quality)
+        self.cam_mgr.set_profile_by_token(token)
+        if saved_ip and saved_ip != "192.168.1.10":
+            self.start_stream(self.cam_mgr.get_rtsp_url(token))
+
+        self.connect_to_camera(saved_ip, port, user, pwd, keep_stream=True)
+        QTimer.singleShot(3500, self.run_discovery)
 
     def run_discovery(self):
         self.btn_discover.setEnabled(False)
         self.lbl_status.setText(tr("status_scanning", "🔍 Varrendo rede local para detectar câmeras ICSee..."))
 
         if self.discovery_worker and self.discovery_worker.isRunning():
-            self.discovery_worker.wait()
+            return
 
         self.discovery_worker = DiscoveryWorker()
         self.discovery_worker.finished.connect(self.on_discovery_finished)
@@ -2516,7 +2586,7 @@ class MainWindow(QMainWindow):
             return
 
         current_ip = self.cam_mgr.ip or self.config.get("ip", "192.168.1.10")
-        cameras.sort(key=lambda c: 0 if c['ip'] == current_ip else 1)
+        cameras.sort(key=lambda c: (0 if c['ip'] == current_ip else 1, 0 if c.get('type') == 'icsee' else 1))
 
         self.combo_cams.blockSignals(True)
         self.combo_cams.clear()
@@ -2525,7 +2595,7 @@ class MainWindow(QMainWindow):
         for i, cam in enumerate(cameras):
             ip = cam['ip']
             name = cam.get('name', f"ICSee ({ip})")
-            self.combo_cams.addItem(name, ip)
+            self.combo_cams.addItem(name, cam)
             self.combo_cams.setItemData(i, name, Qt.ItemDataRole.ToolTipRole)
             if ip == current_ip:
                 selected_idx = i
@@ -2552,18 +2622,63 @@ class MainWindow(QMainWindow):
         self.video_widget.show_toast(f"⚙️ Iniciar Minimizado: {state}!", duration_ms=3000)
 
     def on_camera_selected(self, index):
-        ip = self.combo_cams.currentData()
+        data = self.combo_cams.currentData()
         self.combo_cams.setToolTip(self.combo_cams.currentText())
-        if ip and ip != self.cam_mgr.ip:
+        if not data:
+            return
+        if isinstance(data, dict):
+            ip = data.get("ip", "")
+            port = int(data.get("port", 8899))
+            cam_type = data.get("type", "icsee")
+        else:
+            ip = str(data)
+            port = int(self.config.get("port", 8899))
+            cam_type = "icsee"
+        if not ip:
+            return
+        if cam_type == "yoosee" or port == 5000:
+            self.tabs.setCurrentIndex(1)
+            self.yoosee_panel.connect_discovered(ip, port)
+            return
+        if ip != self.cam_mgr.ip:
             self.config["ip"] = ip
+            self.config["port"] = port
             self.edit_ip.setText(ip)
+            self.edit_port.setText(str(port))
             self.save_config()
-            self.connect_to_camera(ip, self.config.get("port", 8899), self.config.get("user", "admin"), self.config.get("password", ""))
+            self.connect_to_camera(ip, port, self.config.get("user", "admin"), self.config.get("password", ""))
+
+    def test_icsee_connection(self):
+        from camera_manager import test_rtsp_auth
+        import threading
+        ip = self.edit_ip.text().strip()
+        user = self.edit_user.text().strip()
+        pwd = self.edit_pass.text().strip()
+        self.btn_test_icsee.setEnabled(False)
+        self.video_widget.show_toast("🔌 Testando...", 2000)
+
+        def _probe():
+            st, msg = test_rtsp_auth(ip, 554, user, pwd, "stream0")
+            QTimer.singleShot(0, self, lambda: self._on_icsee_test_result(st, msg))
+
+        threading.Thread(target=_probe, daemon=True).start()
+
+    def _on_icsee_test_result(self, status: str, msg: str):
+        self.btn_test_icsee.setEnabled(True)
+        if status == "ok":
+            self.video_widget.show_toast(f"✅ Login OK ({msg})", 3000)
+        elif status == "unauthorized":
+            self.video_widget.show_toast("🔒 401 — Usuário ou senha incorretos", 3500)
+        else:
+            self.video_widget.show_toast(f"❌ Offline ({msg})", 3500)
 
     def apply_manual_settings(self):
         ip = self.edit_ip.text().strip()
-        port = int(self.edit_port.text().strip() or "8899")
-        user = self.edit_user.text().strip().lower()
+        try:
+            port = int(self.edit_port.text().strip() or "8899")
+        except ValueError:
+            port = 8899
+        user = self.edit_user.text().strip()
         password = self.edit_pass.text().strip()
         autostart = self.chk_autostart.isChecked()
         start_minimized = self.chk_start_minimized.isChecked()
@@ -2614,9 +2729,9 @@ class MainWindow(QMainWindow):
                     self.audio_receiver.stop()
                 except Exception:
                     pass
-            if hasattr(self, "audio_talker") and self.audio_talker:
+            if self.talk_worker and self.talk_worker.isRunning():
                 try:
-                    self.audio_talker.stop()
+                    self.talk_worker.stop()
                 except Exception:
                     pass
             if hasattr(self, "worker") and self.worker:
@@ -2701,6 +2816,21 @@ class MainWindow(QMainWindow):
         if hasattr(self, "btn_tips"):
             self.btn_tips.setText("🎮" if is_compact else tr("btn_tips"))
             self.btn_tips.setToolTip(tr("tip_tips"))
+        if hasattr(self, "btn_recordings"):
+            self.btn_recordings.setText(tr("btn_recordings", "💾 Gravações"))
+            self.btn_recordings.setToolTip(tr("tip_recordings"))
+        if hasattr(self, "btn_icsee_180"):
+            self.btn_icsee_180.setText(tr("btn_flip_180", "🔄 180°"))
+            self.btn_icsee_180.setToolTip(tr("tip_flip_180"))
+        if hasattr(self, "btn_icsee_ptz_inv"):
+            self.btn_icsee_ptz_inv.setText(tr("btn_inv_ptz", "⇄ PTZ"))
+            self.btn_icsee_ptz_inv.setToolTip(tr("tip_inv_ptz"))
+        if hasattr(self, "btn_general_settings"):
+            self.btn_general_settings.setText(tr("btn_general", "⚙️ Geral"))
+            self.btn_general_settings.setToolTip(tr("tip_general"))
+        if hasattr(self, "btn_test_icsee"):
+            self.btn_test_icsee.setText(tr("btn_test_conn", "🔌 Testar"))
+            self.btn_test_icsee.setToolTip(tr("tip_test_conn"))
         if hasattr(self, "btn_discover"):
             self.btn_discover.setToolTip(tr("tip_discover"))
 
@@ -2832,49 +2962,52 @@ class MainWindow(QMainWindow):
             elif self.lbl_status.text().startswith("🟢") or self.lbl_status.text() == "🟢 Pronto":
                 self.lbl_status.setText(tr("status_ready"))
 
-    def connect_to_camera(self, ip: str, port: int = 8899, user: Optional[str] = None, password: Optional[str] = None):
+    def connect_to_camera(self, ip: str, port: int = 8899, user: Optional[str] = None, password: Optional[str] = None, keep_stream: bool = False):
         if user is None:
             user = self.config.get("user", "admin")
         if password is None:
             password = self.config.get("password", "")
 
-        self.video_widget.set_status(f"Conectando à câmera em {ip}...")
+        self._keep_stream_on_connect = keep_stream
+        if not keep_stream:
+            self.video_widget.set_status(f"Conectando à câmera em {ip}...")
         self.lbl_status.setText(tr("status_connecting_ip", f"🟡 Conectando a {ip} com usuário '{user}'...").replace("{ip}", ip).replace("{user}", user))
 
         if self.connect_worker and self.connect_worker.isRunning():
-            self.connect_worker.wait()
+            self.connect_worker.wait(500)
 
         self.connect_worker = ConnectWorker(self.cam_mgr, ip, port, user, password)
         self.connect_worker.finished.connect(self.on_connected_result)
         self.connect_worker.start()
 
-    def on_connected_result(self, success: bool, ip: str):
+    def on_connected_result(self, success: bool, ip: str, is_track: bool = False, light_mode: str = "night"):
+        keep_stream = getattr(self, "_keep_stream_on_connect", False)
+        self._keep_stream_on_connect = False
         if not success:
-            self.video_widget.set_status(tr("video_auth_error", f"Erro ao conectar com {ip}.\nVerifique se o usuário e senha estão corretos.").replace("{ip}", ip))
+            if not keep_stream:
+                self.video_widget.set_status(tr("video_auth_error", f"Erro ao conectar com {ip}.\nVerifique se o usuário e senha estão corretos.").replace("{ip}", ip))
             self.lbl_status.setText(tr("status_auth_failed", f"🔴 Falha na autenticação com {ip}").replace("{ip}", ip))
             return
 
         model = self.cam_mgr.device_info.get("Model", "ICSee")
         serial = self.cam_mgr.device_info.get("Serial", "")
-        self.lbl_cam_details.setText(f"Modelo: {model} | Serial: {serial}")
+        self.lbl_cam_details.setText(f"{model}" + (f" | {serial}" if serial else ""))
 
         quality = self.config.get("quality", "sub")
         token = self.cam_mgr.get_token_for_quality(quality)
         self.cam_mgr.set_profile_by_token(token)
         rtsp_url = self.cam_mgr.get_rtsp_url(token)
 
-        self.start_stream(rtsp_url)
+        if not self.worker or not self.worker.isRunning() or self.worker.rtsp_url != rtsp_url:
+            self.start_stream(rtsp_url)
 
-        # Check active hardware auto-tracking status
-        is_track = self.cam_mgr.get_auto_tracking()
+        # Apply tracking & lighting states fetched asynchronously off the UI thread
         self.chk_autotrack.blockSignals(True)
         self.chk_autotrack.setChecked(is_track)
         self.chk_autotrack.blockSignals(False)
         self.video_widget.set_auto_tracking(is_track)
         self.is_auto_tracking = is_track
 
-        # Check active lighting / night vision status
-        light_mode = self.cam_mgr.get_light_mode()
         self.btn_light_night.blockSignals(True)
         self.btn_light_on.blockSignals(True)
         self.btn_light_night.setChecked(light_mode != "light")
@@ -2882,7 +3015,6 @@ class MainWindow(QMainWindow):
         self.btn_light_night.blockSignals(False)
         self.btn_light_on.blockSignals(False)
 
-        # Ensure camera is in active streaming state
         self.is_camera_paused = False
         self.video_widget.set_paused(False)
 
@@ -3310,7 +3442,7 @@ class MainWindow(QMainWindow):
             token = self.cam_mgr.get_token_for_quality(self.config.get("quality", "sub"))
             rtsp_url = self.cam_mgr.get_rtsp_url(token)
             if self.worker:
-                self.worker.switch_url(rtsp_url)
+                self.worker.force_reconnect(rtsp_url)
 
     def take_snapshot(self):
         """
@@ -3418,6 +3550,29 @@ class MainWindow(QMainWindow):
         if focused and isinstance(focused, (QLineEdit, QComboBox, QCheckBox)):
             return super().keyPressEvent(event)
 
+        # Route hotkeys cleanly to the active tab (ICSee vs Yoosee)
+        if hasattr(self, "tabs") and self.tabs.currentIndex() == 1 and hasattr(self, "yoosee_panel"):
+            if key in (Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_Left, Qt.Key.Key_Right):
+                dir_map = {
+                    Qt.Key.Key_Up: "up",
+                    Qt.Key.Key_Down: "down",
+                    Qt.Key.Key_Left: "left",
+                    Qt.Key.Key_Right: "right",
+                }
+                self.active_keys.add(key)
+                self.yoosee_panel.ptz_move(dir_map[key])
+            elif key == Qt.Key.Key_Space:
+                self.yoosee_panel.btn_pause.toggle()
+            elif key == Qt.Key.Key_R:
+                self.yoosee_panel.toggle_recording()
+            elif key == Qt.Key.Key_S:
+                self.yoosee_panel.take_photo()
+            elif key == Qt.Key.Key_T:
+                self.yoosee_panel.btn_ontop.toggle()
+            else:
+                super().keyPressEvent(event)
+            return
+
         if key in [Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_Left, Qt.Key.Key_Right]:
             self.active_keys.add(key)
             self._update_keyboard_ptz()
@@ -3440,7 +3595,11 @@ class MainWindow(QMainWindow):
 
         if key in [Qt.Key.Key_Up, Qt.Key.Key_Down, Qt.Key.Key_Left, Qt.Key.Key_Right]:
             self.active_keys.discard(key)
-            self._update_keyboard_ptz()
+            if hasattr(self, "tabs") and self.tabs.currentIndex() == 1 and hasattr(self, "yoosee_panel"):
+                if not self.active_keys:
+                    self.yoosee_panel.ptz_stop()
+            else:
+                self._update_keyboard_ptz()
         else:
             super().keyReleaseEvent(event)
 

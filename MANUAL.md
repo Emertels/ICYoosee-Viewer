@@ -4,7 +4,7 @@
  <b>🇧🇷 Português</b> | <a href="MANUAL.en.md">🇺🇸 English</a>
 </p>
 
-Guia de instruções e referência de uso do **ICYoosee Viewer** para câmeras de segurança Xiongmai / ICSee com lente dupla (*Dual-Lens*).
+Guia de instruções e referência de uso do **ICYoosee Viewer (v2.2.0 — 29/12/2026)** para câmeras de segurança **ICSee / Xiongmai** e **Yoosee / ONVIF** (Windows e Android).
 
 ---
 

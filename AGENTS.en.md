@@ -164,7 +164,7 @@ While video is streamed over RTSP (port 554), all control commands (PTZ, Human T
 
 
 ## Known Limitation (Physical SD Card)
-- The ICSee `XM535` firmware does not expose ONVIF `Recording`/`Search`/`Replay` on port `8899` (`Device doesn't support service: recording`) and keeps DVRIP port `34567` closed. Therefore, **`💾 Recordings`** (`sd_playback_panel.py`) plays local `.mp4` recordings from the user's `Videos` folder (filtered by `ICSee` / `Yoosee` prefix).
+- The ICSee `XM535` firmware does not expose ONVIF `Recording`/`Search`/`Replay` on port `8899` (`Device doesn't support service: recording`). The Sofia/DVRIP port `34567` **is open** and is used for Human Tracking, floodlight LEDs, two-way audio, and PTZ fallback, but does not expose physical microSD playback. Therefore, **`💾 Recordings`** (`sd_playback_panel.py`) plays local `.mp4` recordings from the user's `Videos` folder (case-insensitive substring match for `icsee` / `yoosee`).
 
 
 ## v2.0.0 Architecture (PC + Android)
@@ -179,3 +179,11 @@ While video is streamed over RTSP (port 554), all control commands (PTZ, Human T
 - **Coalesced PTZ (PC + Android):** `camera_manager.py`, `yoosee_panel.py`, and `PtzController.kt` drain stale queued moves on direction change/stop, add `SOAPAction` headers, and use lower timeouts (`0.9s`).
 - **Android Xiongmai RTSP + Fallback:** `CameraConfig.kt` builds native `user=..._password=..._channel=0_stream=X.sdp?real_stream` URLs for ICSee, with automatic fallback in `MainScreen.kt` and auto tab switching in `DiscoveryDialog`.
 - **i18n:** All 10 languages unified to `ICYoosee Viewer v2.1.0`.
+
+
+## v2.2.0 Architecture & Improvements — 2026-12-29 (Speed, PTZ & Full Parity)
+- **Zero `onvif-zeep` (`camera_manager.py`):** New persistent **`FastOnvifClient`** (`http.client` Keep-Alive, `TCP_NODELAY`, `WS-Security PasswordDigest`) cuts ICSee PTZ latency to **`~90 ms`** (3× faster than Sofia `206–384 ms`) and removes ~1s import + ~2s WSDL parsing overhead.
+- **Lazy Loading & Ultra-Fast Startup (`main_window.py`, `video_worker.py`, `yoosee_panel.py`, `sd_playback_panel.py`, `build_exe.py`):** Deferred `cv2`, `av`, and `pygame` imports (`import main_window`: **377 ms**, `MainWindow()`: **254 ms**, frozen `.exe` warm launch: **1.2s**); `upx=False` and clean excludes in PyInstaller; `auto_start()` launches RTSP in parallel with `ConnectWorker` (fetching tracking/light off the GUI thread); Yoosee tab starts lazily (`ensure_started()` + `skip_render`).
+- **Safe Yoosee PTZ (`yoosee_panel.py` & `PtzController.kt`):** `1.8s` keep-alive heartbeat during hold paired with `PT3.0S` safety timeout, zero-velocity stop (`ContinuousMove(0,0)`), generation-based cancellation (`_step_gen` / `taskGen`), and Android haptics.
+- **Android v2.2.0 (`android/`):** Added `AppStrings.kt` (10 languages), `Semaphore(48)` in `CameraDiscovery.kt`, Sofia `34567` (`NONE`+`MD5`) for ICSee Human Tracking & Floodlights, fixed tab-switch double-connect race, adaptive watchdog (`6.5s` HD / `4.5s` SD), auto-reconnect, `TextureView`, and **`🌐 General Settings`** modal.
+- **PC Fixes:** Substring filter `icsee` in `sd_playback_panel.py`, `force_reconnect()` in `video_worker.py`, background `YooseeRecorder` (`QThread` + `bytesPerLine()`), per-tab keyboard routing, PTZ stop on `ActivationChange`, fixed `talk_worker` typo on cache reset, preserved username case, `ICYooseeViewer` autostart key, `test_rtsp_auth()` **`🔌 Test`** buttons, and **140 complete keys** in `i18n.py`.

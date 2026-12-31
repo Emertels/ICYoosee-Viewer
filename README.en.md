@@ -1,11 +1,11 @@
-# 📷 ICYoosee Viewer (v2.1.0)
+# 📷 ICYoosee Viewer (v2.2.0)
 
 <p align="center">
  <a href="README.md">🇧🇷 Português</a> | <b>🇺🇸 English</b>
 </p>
 
-[![Release](https://img.shields.io/badge/Release-v2.1.0-blue.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
-[![Android APK](https://img.shields.io/badge/Android-ICYoosee__Viewer__v2.1.0.apk-3DDC84.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
+[![Release](https://img.shields.io/badge/Release-v2.2.0-blue.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
+[![Android APK](https://img.shields.io/badge/Android-ICYoosee__Viewer__v2.2.0.apk-3DDC84.svg)](https://github.com/Emertels/ICYoosee-Viewer/releases)
 [![Python Version](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
 [![GUI Framework](https://img.shields.io/badge/GUI-PyQt6-green.svg)](https://riverbankcomputing.com/software/pyqt/)
 [![Streaming](https://img.shields.io/badge/Streaming-PyAV%20%2F%20LibVLC%20%2F%20RTSP-orange.svg)](https://opencv.org/)
@@ -22,7 +22,33 @@ A modern, lightweight, high-performance client for **Windows** and **Android** d
 
 ---
 
-## 🚀 What's New in v2.1.0 (Full Changelog)
+## 🚀 What's New in v2.2.0 — 2026-12-29 (Performance Boost, PTZ & Full Parity)
+
+### ⚡ Ultra-Fast Windows Startup (~30s → < 1s to show window!)
+- **Lazy heavy imports:** Removed `cv2` (`1.8s`), `av` (`2.7s`), `pygame` (`1.0s`), `onvif`, and `zeep` (`1.0s`) from main window startup. `import main_window` dropped from **~6.9s to 377 ms**, `MainWindow()` takes **254 ms**, and the frozen **`ICYoosee Viewer.exe`** now opens in **1.2s** (warm launch measured at `D:\_Meus\ICYoosee Viewer\ICYoosee Viewer.exe`, vs ~30s before)!
+- **Dropped `onvif-zeep` & WSDL overhead:** Replaced with lightweight **`FastOnvifClient`** (stdlib `http.client` Keep-Alive with `TCP_NODELAY` and `WS-Security PasswordDigest`), removing ~2s of WSDL XML parsing per connection and stripping `lxml`/`zeep`/`wsdl` from the bundle.
+- **Optimized PyInstaller build (`--noupx`):** Disabled UPX compression (`upx=False`) to eliminate slow Windows Defender scans on launch, and excluded unused packages (`tkinter`, `matplotlib`, `scipy`, `PIL`, `unittest`, `pytest`).
+- **Instant First Frame (`auto_start` parallel):** ICSee RTSP stream starts immediately alongside metadata/Sofia sync; **Yoosee** tab starts lazily on first open (`ensure_started()` + `skip_render` when hidden).
+- **Non-blocking connect:** Moved `get_auto_tracking()` and `get_light_mode()` off the UI thread into `ConnectWorker`.
+
+### 🎮 Much Faster PTZ & Full PC ↔ Android Parity
+- **ICSee (`~90 ms` vs `206–384 ms` before):** Both **`camera_manager.py`** (PC) and **`PtzController.kt`** (Android) now use **Keep-Alive ONVIF SOAP (`TCP_NODELAY`)** as primary (~90 ms measured on live hardware) with automatic **Sofia NetSDK TCP (`34567`)** fallback (`NONE` + `MD5 sofia_hash` auth).
+- **Yoosee safety timeout & responsive hold:** Added **`PT3.0S`** safety timeout on continuous moves with a **`1.8s` keep-alive heartbeat** while held (PC + Android), zero-velocity stop (`ContinuousMove(0,0)`), generation-tracked coalescing queue (`_step_gen` / `taskGen`), and **haptic feedback** on Android.
+- **Yoosee keyboard shortcuts (PC):** Arrow keys, `Space` (pause), `S` (photo), `R` (record MP4), `T` (always on top), and `F11` now route to the active tab, with automatic PTZ stop on window focus loss (`ActivationChange`).
+
+### 🔧 Bug Fixes & Parity Upgrades (v2.2.0)
+- **ICSee recordings filter fix (`sd_playback_panel.py`):** Fixed prefix bug that hid `Gravacao_ICSee_*.mp4` files (now case-insensitive substring match for `icsee`/`yoosee`), displays date/time + size, and supports seeking while paused.
+- **Working stream watchdog (`video_worker.py`):** Added `force_reconnect()` so stalled streams actually recover even with the same RTSP URL.
+- **Background Yoosee MP4 recorder (`YooseeRecorder`):** Offloaded `cv2.VideoWriter` to a `QThread` with safe `bytesPerLine()` stride handling and auto-resize.
+- **More accurate ICSee connection on Android (`CameraConfig.kt` + `MainScreen.kt`):** Eliminated double-connect race condition on tab switch, removed pre-connect double RTSP session penalty (`401` check now runs automatically if first attempt stalls, plus manual **`🔌 Test Login / Connection`** button in **`⚙️`**), smart watchdog (`6.5s` HD / `4.5s` SD), and auto-reconnect on drop.
+- **Reliable Wi-Fi Discovery (`CameraDiscovery.kt` + `camera_manager.py`):** Concurrent WS-Discovery + TCP scan with `Semaphore(48)` on Android (prevents `EMFILE` hiding Yoosee port `5000`), adds Sofia port `34567`, and auto-switches to the **Yoosee** tab when selected on PC.
+- **ICSee Hardware Parity on Android:** Added native Sofia (`34567`) controls for **`🤖 Human Tracking`** and **`💡 Lighting (🌙 Night / 💡 Floodlight)`** on the Android ICSee tab.
+- **Full 10-language i18n (PC + Android):** Expanded `i18n.py` to **140 keys** (`0` missing, `0` stale) covering General Settings, Tips & Shortcuts, top bar, **Yoosee**, **Recordings**, and connection test; added **`AppStrings.kt`** (all **10 languages**) + **`🌐 General Settings`** dialog (instant language switch, tips, clear cache, `v2.2.0`) on Android.
+- **Additional PC fixes (`main_window.py`):** Stopped lowercasing usernames on save (fixes case-sensitive camera logins), fixed `audio_talker` → `talk_worker` typo on cache reset, added **`🔌 Test`** button in ICSee settings, and unified autostart registry key to `ICYooseeViewer`.
+
+---
+
+## 🚀 What's New in v2.1.0 (History)
 
 ### 🔧 Fixes & Parity in v2.1.0 (Windows + Android)
 - **Camera Discovery & Connection Fixed (ICSee + Yoosee):**
